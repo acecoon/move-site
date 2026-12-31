@@ -429,7 +429,7 @@ function renderMovers(M){
   $('mv-unit').textContent=$('s-unit').textContent=M.storage.where;
   $('mv-couch').innerHTML=`<img src="${M.couch.img}" alt="The main part of the couch, which goes to Austin"><ul><li><b>Austin apartment:</b> ${esc(M.couch.austin)}</li><li><b>Storage unit:</b> ${esc(M.couch.storage)}</li><li>${esc(M.couch.ask)}</li></ul>`;
   const noPic=M.storage.photos.filter(p=>!p.img).length,rest=M.decide.filter(t=>!/^TV from|shoe and sunglasses|entry shelf|Supreme|comic/i.test(t));
-  $('s-sub').textContent=`${M.storage.photos.length} things${noPic?`. ${noPic} still need a photo`:''}.`;
+  $('s-sub').textContent=`${M.storage.photos.length} things${noPic?`. ${noPic} still need${noPic===1?"s":""} a photo`:''}.`;
   $('s-more').innerHTML=rest.map(t=>`<div class="item">${esc(t)}</div>`).join('');
   $('mv-lists').innerHTML=list('Also ask about','',rest)+list('Not coming to Austin','',M.notcoming);
 }
