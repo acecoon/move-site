@@ -169,6 +169,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 .qn summary{font-size:14px;color:var(--mute);padding:8px 0;cursor:pointer}.qn input{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;font:16px Jost,sans-serif;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
 .nypanel{padding:14px 16px;margin:10px 0;background:var(--soft);border-radius:10px}.nypanel .note{margin:0}.nyt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}.nyt label{font-size:14px;color:var(--mute)}.nyt input{display:block;width:84px;min-height:44px;box-sizing:border-box;padding:0 10px;font:16px Jost,sans-serif;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
 .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.amz{display:grid;grid-template-columns:44px 84px minmax(0,1fr);gap:0 14px;align-items:start;padding:12px 0}.task.amz>label{height:84px}.amz .ph{width:84px;height:84px;border-radius:10px;overflow:hidden;background:var(--soft);display:grid;place-items:center;text-align:center;color:var(--mute);font-size:13px}.amz .ph img{width:100%;height:100%;object-fit:cover;display:block}.amz.off .ph{opacity:.5}.amz .acts{gap:0 12px}
 .swipe{display:none}.qn summary{min-height:0!important}
 @media(max-width:680px){.swipe{display:inline}}
 @media(max-width:480px){.q .go{flex-wrap:nowrap;gap:6px}.q .go button{padding:0 11px;font-size:14px;white-space:nowrap}}
@@ -179,7 +180,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <body>
 <header><h1 id="ttl">Move</h1><p id="who"></p></header>
 <nav id="nav" hidden><div class="scroll">
-<a href="#home">Today</a><a href="#layout">Layout</a><a href="#mockups" id="nav-mk" hidden>Mockups</a><a href="#furniture">Furniture</a><a href="#storage">Storage</a><a href="#costs">Costs</a><a href="#movers">Movers</a><a href="#more">More</a>
+<a href="#home">Today</a><a href="#layout">Layout</a><a href="#mockups" id="nav-mk" hidden>Mockups</a><a href="#furniture">Furniture</a><a href="#amazon">Amazon</a><a href="#storage">Storage</a><a href="#costs">Costs</a><a href="#movers">Movers</a><a href="#more">More</a>
 </div></nav>
 <main>
 <section class="view on" id="v-boot"><p class="lead" id="boot" role="status">Opening...</p><noscript><p>This site needs JavaScript turned on.</p></noscript></section>
@@ -212,6 +213,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 
 <section class="view" id="v-furniture">
 <a class="mklink" id="f-mk" href="#mockups" hidden>See the furniture in room mockups</a>
+<a class="mklink" href="#amazon">Your Amazon list</a>
 <h2 class="big">Still deciding</h2><p class="sub" id="f-sub1"></p>
 <p class="note" id="rm-msg" role="status"></p>
 <div class="list" id="f-deciding"></div>
@@ -227,6 +229,12 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <div class="list" id="f-bought"></div>
 <details class="fold"><summary>Movers, storage and internet</summary><div class="list" id="f-services"></div></details>
 <details class="fold"><summary>Cancelled</summary><div class="list" id="f-cancel"></div></details>
+</section>
+
+<section class="view" id="v-amazon">
+<h2 class="big">Amazon list</h2><p class="sub" id="az-n" role="status"></p>
+<p class="note">Tick things off as you order them. Check the price, size and stock on Amazon first.</p>
+<div id="az"><p class="note">Loading your list...</p></div>
 </section>
 
 <section class="view" id="v-storage">
@@ -330,7 +338,7 @@ function taskHTML(x,dated){const n=short(x.what),imp=/^very important/i.test(x.w
   const small=x.time?`<span class="sm2">${imp?'<span class="imp">Very important.</span> ':''}${esc(x.time)}</span>`:imp?'<span class="sm2 imp">Very important</span>':'';
   const extra=[/\([^()]*\)\s*$/.test(x.what)?x.what:'',x.where,x.prep,/wait|not booked/i.test(x.status)?'Status: '+x.status.toLowerCase()+'.':''].filter(Boolean).join('\n');
   const head=`<span class="nm">${esc(n)}</span>${small}`;
-  return`<div class="task${done?' off':''}">${dated?`<div class="dt">${dated.first?`${esc(shortDate(x.date)||'Later')}<small>${x.date?esc(parseYmd(x.date).toLocaleDateString('en-US',{weekday:'short'})):''}</small>`:''}</div>`:''}<label><input type="checkbox" data-check="${k}" aria-label="Done: ${esc(n)}"${done?' checked':''}></label>${extra?`<details data-k="${k}"><summary>${head}</summary><p class="body">${esc(extra)}</p></details>`:`<div class="tx">${head}</div>`}</div>`}
+  return`<div class="task${done?' off':''}">${dated?`<div class="dt">${dated.first?`${esc(shortDate(x.date)||'Later')}<small>${x.date?esc(parseYmd(x.date).toLocaleDateString('en-US',{weekday:'short'})):''}</small>`:''}</div>`:''}<label><input type="checkbox" data-check="${k}" aria-label="Done: ${esc(n)}"${done?' checked':''}></label>${extra?`<details data-k="${k}"><summary>${head}</summary><p class="body">${esc(extra)}${/amazon/i.test(x.what)?'<br><a href="#amazon">Open your Amazon list</a>':''}</p></details>`:`<div class="tx">${head}</div>`}</div>`}
 const datedHTML=a=>a.map((x,i)=>taskHTML(x,{first:!i||a[i-1].date!==x.date})).join('');
 function fresh(){return `Schedule and orders as of ${new Date(D.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`}
 let homeDay='';
@@ -366,7 +374,7 @@ const queue=f=>(chain=chain.then(f,f));
 const lists={removed:'move-removed',links:'move-links',checks:'move-checks',picks:'move-picks',answers:'move-answers',nyplan:'move-nyplan'};
 const getL=n=>{const m=local.get(lists[n],{});for(const k in m)if(typeof m[k]==='boolean')m[k]={r:m[k],at:1};return m};
 const mix=(a,b)=>{const m={...a};for(const k in b||{})if(!m[k]||(b[k].at||0)>(m[k].at||0))m[k]=b[k];return m};
-async function syncL(n,push){if(!token)return;await queue(async()=>{const remote=await pull(n+'.json'),m=mix(getL(n),remote||{});local.set(lists[n],m);if(push||(Object.keys(m).length&&JSON.stringify(m)!==JSON.stringify(mix(remote||{},{}))))await put(n+'.json',m)});n==='answers'||n==='nyplan'?renderNy():n==='checks'?renderHome():n==='picks'?sendPicks():renderFurniture()}
+async function syncL(n,push){if(!token)return;await queue(async()=>{const remote=await pull(n+'.json'),m=mix(getL(n),remote||{});local.set(lists[n],m);if(push||(Object.keys(m).length&&JSON.stringify(m)!==JSON.stringify(mix(remote||{},{}))))await put(n+'.json',m)});n==='answers'||n==='nyplan'?renderNy():n==='checks'?(renderHome(),renderAz()):n==='picks'?sendPicks():renderFurniture()}
 function setL(n,k,v){const m=getL(n);m[k]={...v,at:Date.now()};local.set(lists[n],m);if(n!=='checks'&&n!=='picks')renderFurniture();return syncL(n,true)}
 const isRemoved=n=>{const m=getL('removed');return n in m?m[n].r:(D.removed||[]).includes(n)};
 const saveNote=(el,ok)=>p=>p.then(()=>{el.textContent=ok+(token?'':' It is saved on this device.')},()=>{el.textContent=ok+' It is saved on this device, but it could not reach your other devices. It will try again next time.'});
@@ -426,7 +434,7 @@ function orderRow(o,btn){const bought=boughtRe.test(o.status),A=(u,l)=>okUrl(u)?
 const SERVICE=/movers|internet|fiber|storage unit/i;
 function renderFurniture(){
   const all=orders(),O=all.filter(o=>!SERVICE.test(o.item)),gone=o=>isRemoved(o.item);
-  const bought=O.filter(o=>boughtRe.test(o.status)),cancel=O.filter(o=>/cancel/i.test(o.status)),undecided=O.filter(o=>!bought.includes(o)&&!cancel.includes(o)),deciding=undecided.filter(o=>!gone(o)),removed=undecided.filter(gone);
+  const bought=O.filter(o=>boughtRe.test(o.status)),cancel=O.filter(o=>/cancel/i.test(o.status)),undecided=O.filter(o=>!bought.includes(o)&&!cancel.includes(o)&&!/^amazon/i.test(o.vendor)),deciding=undecided.filter(o=>!gone(o)),removed=undecided.filter(gone);
   $('f-sub1').textContent=`${deciding.length} thing${deciding.length===1?'':'s'} to choose.`;$('f-sub2').textContent=`${money(bought.reduce((a,o)=>a+(o.total||0),0))} so far`;
   fill('f-deciding',deciding.map(o=>orderRow(o,'Remove')).join('')||'<p class="note">Nothing open.</p>');
   fill('f-bought',bought.map(o=>orderRow(o)).join('')||'<p class="note">Nothing bought yet.</p>');
@@ -444,6 +452,15 @@ function renderCosts(){
   $('c-items').innerHTML=C.items.map(i=>row(i.item,[i.cat,i.paid?'paid '+shortDate(i.paid):'',i.ref?'refundable':''].filter(Boolean).join(', '),money(i.amount))).join('');
   $('c-exp').innerHTML=(D.expected||[]).map(e=>/^[$\d]/.test(e.amount)&&e.amount.length<16?row(e.what,e.when,e.amount):row(e.what,[e.amount,e.when].filter(Boolean).join('. '))).join('');
 }
+// the Amazon list: photos and links, loaded when the page is first opened
+let AZ=null,azLoading=false;
+const azDone=i=>!!getL('checks')[i.id]?.d;
+const azRow=i=>`<div class="task amz${azDone(i)?' off':''}"><label><input type="checkbox" data-az="${esc(i.id)}" aria-label="Ordered: ${esc(i.name)}"${azDone(i)?' checked':''}></label><div class="ph">${/^data:image\/jpeg/.test(i.img||'')?`<img src="${i.img}" alt="">`:'No photo'}</div><div><span class="nm">${esc(i.name)}</span>${i.detail?`<span class="sm2">${esc(i.detail)}</span>`:''}${i.note?`<span class="sm2">${esc(i.note)}</span>`:''}<div class="acts">${okUrl(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${i.match==='search'?'Search Amazon':i.match==='close'?'See a similar one':'See it on Amazon'}</a>`:''}</div></div></div>`;
+function azCount(){const n=AZ.items.filter(azDone).length;$('az-n').textContent=n?`${n} ordered so far.`:'Nothing ordered yet.'}
+function renderAz(){if(!AZ)return;const mine=AZ.items.filter(i=>i.match!=='other'),other=AZ.items.filter(i=>i.match==='other'),g=k=>mine.filter(i=>i.group===k),open=[...document.querySelectorAll('#az details[open]')].map(d=>d.dataset.k),low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+  $('az').innerHTML=AZ.groups.main.filter(k=>g(k).length).map(k=>`<h3 style="margin:26px 0 4px">${esc(k)}</h3><div class="list">${g(k).map(azRow).join('')}</div>`).join('')+Object.entries(AZ.groups.folded).filter(([k])=>g(k).length).map(([k,t])=>`<details class="fold" data-k="${esc(k)}"${open.includes(k)?' open':''}><summary>${esc(t)} (${g(k).length})</summary>${k==='shelf'?'<p class="note">Seen in your photos. Skip any you don\'t want.</p>':''}<div class="list">${g(k).map(azRow).join('')}</div></details>`).join('')+(other.length?`<p class="note" style="margin-top:18px">From other stores, so they're under <a href="#furniture">Furniture</a>: ${esc(other.map(i=>low(i.name)).join(', '))}.</p>`:'');azCount()}
+$('v-amazon').addEventListener('change',e=>{const k=e.target.dataset.az;if(!k)return;const d=e.target.checked;e.target.closest('.task').classList.toggle('off',d);setL('checks',k,{d}).catch(()=>{});azCount()});
+async function loadAz(){if(AZ||azLoading)return;azLoading=true;try{AZ=await open_(await get('data/amazon.json'),okey);renderAz()}catch(e){$('az').innerHTML='<p class="note">Your list could not load. Check your connection and reload.</p>'}finally{azLoading=false}}
 function renderUpdates(){$('upd').innerHTML=(D.updates||[]).slice(0,8).map(u=>`<div class="upd"><div class="when">${esc(u.at)}</div><div>${esc(u.text)}</div></div>`).join('')}
 function renderMovers(M){
   $('mv-lead').textContent=`For the crew moving ${M.contact.name}. Questions: ${M.contact.phone} or ${M.contact.email}. Updated ${M.updated}.`;
@@ -535,12 +552,13 @@ async function loadNotes(){
   const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;
   try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length){$('add-n').textContent=a.length;box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}}catch(e){}}
 let edLoading=false;
-const VIEWS=['home','layout','mockups','furniture','storage','costs','movers','more'];
+const VIEWS=['home','layout','mockups','furniture','amazon','storage','costs','movers','more'];
 function show(){const h=location.hash.slice(1);let v=D?(VIEWS.includes(h)?h:'home'):(M&&h!=='login'?'movers':'gate');
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('nav').hidden=!D;document.body.classList.toggle('lay',v==='layout'||v==='mockups');if(v==='mockups'&&hasMk&&!mk.src)mk.src='mockups/index.html';$('mv-own').hidden=!D;$('tologin').hidden=!!D||v==='gate';
   $('ttl').textContent=D?'Move hub':M?'Moving information':'Move';$('who').textContent=D||M?'New York to Austin':'';
+  if(D&&v==='amazon')loadAz();
   if(D&&v==='layout'&&!$('ed-f').srcdoc&&!edLoading){edLoading=true;loadEditor().catch(()=>status('The floor plan could not load. Check your connection and reload.')).finally(()=>edLoading=false)}}
 async function route(){const m=/^m=([\w-]+)$/.exec(location.hash.slice(1));if(m&&m[1]!==mkey){try{await openMovers(m[1])}catch(e){$('g-msg').textContent='That link did not work. Check that the whole link was copied.'}}
   if(m&&D){show();document.querySelector('nav a[href="#movers"]').click();return}show();scrollTo(0,0)}
