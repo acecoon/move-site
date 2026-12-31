@@ -8,6 +8,21 @@ function diagram(type,id){
  const line=(x,y,a,b,c='#777772',w=1)=>'<path fill="none" d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+c+'" stroke-width="'+w+'"/>'
  const txt=(x,y,t,s=20,c='#323632')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'" font-size="'+s+'" font-family="Helvetica,Arial,sans-serif">'+t+'</text>'
  function dim(cx,y,w,t){return line(cx-w/2,y,cx+w/2,y)+line(cx-w/2,y-7,cx-w/2,y+7)+line(cx+w/2,y-7,cx+w/2,y+7)+box(cx-55,y-16,110,32,'#f5f4f1')+txt(cx,y+7,t,21)}
+ if(type==='$windowSizes'){
+  // Scale the listed outer dimensions together, without estimating the window span.
+  const edge='#545855',unit=2.32,mid=352,floor=266
+  const face=(width,height,c,lineColor)=>{
+   const x=mid-width*unit/2,y=floor-height*unit
+   return '<rect x="'+x+'" y="'+y+'" width="'+width*unit+'" height="'+height*unit+'" rx="1" stroke-width="3" stroke="'+lineColor+'" fill="'+c+'"/>'
+  }
+  let b=face(251,75,'#dededa',edge)+face(240,83,'#a7c5ba88','#14532d')
+  b+=txt(mid,44,'Window elevation',27)+txt(mid,152,'Plié     240 × 83 cm',26,'#14532d')+txt(mid,209,'Stack 086     251 × 75 cm',26,edge)
+  b+=line(32,floor+2,672,floor+2,edge,2)+txt(mid,309,'Centered with 5.5 cm more room per end',22)
+  b+=txt(mid,379,'Depth from the wall',27)+line(52,404,52,552,edge,3)
+  b+=box(52,418,35*unit,47,'#14532d')+txt(372,450,'Plié     35 cm  /  13.8″',25,'#14532d')
+  b+=box(52,487,38*unit,47,edge)+txt(372,519,'Stack 086     38 cm  /  15″',25,edge)
+  return svg(704,577,b,'Both Plié pieces are 240 cm wide, 83 high and 35 deep. Stack 086 is 251 wide, 75 high and 38 deep.')
+ }
  if(type==='$map'){
   let b='',wall='#858984'
   const space=(x,y,w,h,color='#e7e8e5')=>box(x,y,w,h,color,3,wall)

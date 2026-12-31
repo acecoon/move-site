@@ -2,9 +2,9 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], app=$('#app')
 const byKey=k=>rooms.find(r=>r.key===k), esc=t=>String(t).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 3.6 12a5.65 5.65 0 0 1 8.4-7.55A5.65 5.65 0 0 1 20.4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'
-let prefs={picks:{},saved:[],angle:'Balcony'}, filter='All', query='', group='all', live, route, room, index, openKey, activePin, hideTimer
+let prefs={picks:{},saved:[],angle:'Both angles'}, filter='All', query='', group='all', live, frames=[], route, room, index, openKey, activePin, hideTimer
 const pickName=r=>r.key==='living'?'coffee-table':'view-'+r.key
-const choiceName=v=>({water:'waterfall',cora:'corallo',vista:'vista',roxton:'roxton',lakiq:'lakiq'})[v.id]||v.img.replace('$','')+'-'+v.id
+const choiceName=v=>({water:'waterfall',cora:'corallo',vista:'vista',roxton:'roxton',lakiq:'lakiq'})[v.id]||(v.finish?v.id:v.pairs?'shelf':v.img.replace('$',''))+'-'+v.id
 function tell(slot,option){
  if(parent!==window)parent.postMessage({type:'mockup-choose',slot,option},'*')
 }
@@ -50,49 +50,79 @@ function title(name){return '<div class="title"><div><h1>'+name+'</h1></div></di
 function selectRoom(){
  return '<label class="select"><span class="sr">Change room</span><select id="roomPick">'+rooms.map(r=>'<option value="'+r.key+'" '+(r===room?'selected':'')+'>'+r.name+'</option>').join('')+'</select></label>'
 }
-function getView(v){
- if(!v.angles)return v
- return v.angles[prefs.angle]||v.angles[prefs.angle.endsWith('kitchen')?'Kitchen':'Balcony']||v.angles.Raised||v.angles['Size study']
+// New mockups open with two in-room cameras. Keep plans and details optional.
+function cameraMode(v){
+ if(!v.angles)return ''
+ if(v.finish&&prefs.angle==='Compare all')return prefs.angle
+ if(v.pairs?.[prefs.angle]||v.angles[prefs.angle])return prefs.angle
+ return v.pairs?'Both angles':Object.keys(v.angles)[0]
 }
+function frameSet(v,mode){
+ if(!v.angles)return [v]
+ return (v.pairs?.[mode]||[mode]).map(key=>v.angles[key])
+}
+function modes(v){
+ if(!v.angles)return []
+ const extras=Object.entries(v.pairs||{}).filter(([name])=>name!=='Both angles')
+ const grouped=new Set(extras.flatMap(([,pair])=>pair))
+ return [...(v.pairs?['Both angles']:[]),...(v.pairs?.['Both angles']||[]),...extras.map(([name])=>name),...(v.finish?['Compare all']:[]),...Object.keys(v.angles).filter(k=>!grouped.has(k)&&!v.pairs?.['Both angles'].includes(k))]
+}
+function frameHtml(a,i,v){
+ const label=Object.keys(v.angles||{}).find(k=>v.angles[k]===a)||a.label
+ const tag=frames.length===2?'<span class="camera">'+esc(label)+'</span>':''
+ const zoom=frames.length===2?'<button class="magnify" data-zoom="'+i+'" aria-label="Enlarge '+esc(label)+'"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M2 12V18H8M12 18H18V12"/></svg></button>':''
+ return '<div class="visual">'+art(a,room)+tag+zoom+'<div class="dots">'+a.pins.map((pinData,j)=>pin(pinData,j,i)).join('')+'</div></div>'
+}
+function comparisonFrame(a,i){
+ const v=room.views.find(o=>o.id===a.id),label=v.label+' · '+v.finish
+ return '<figure><figcaption><button data-both="'+room.views.indexOf(v)+'">'+label+' <span aria-hidden="true">↗</span></button><small>'+products[a.id].dim+'</small></figcaption>'+
+  '<div class="visual">'+art(a,room)+'<button class="magnify" data-zoom="'+i+'" aria-label="Enlarge '+esc(label)+'"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M2 12V18H8M12 18H18V12"/></svg></button>'+
+  '<div class="dots">'+pin([a.id,49,53],0,i)+'</div></div></figure>'
+}
+function pinTarget(b){return frames[Number(b.dataset.frame)||0].pins[+b.dataset.pin][0]}
 const custom={gear:'$drawing',rack:'rack',infinity:'infinity',lager:'lager',even:'even',kgt:'$drawing',plie2:'$drawing',plie3:'$drawing'}
 function findView(r,id){
  for(let v of r.views)if(v.id===id)return Object.values(v.angles||{v})[0]
  for(let v of r.views)for(let a of Object.values(v.angles||{v}))if(a.pins.some(p=>p[0]===id))return a
 }
 function thumb(v,r){
- const name=v.angles?Object.values(v.angles)[0].img:v.img
- return '<span class="thumb '+(v.angles&&name!=='$size'&&v.id!=='lakiq'?'tableCrop':'')+'">'+(name.startsWith('$')?diagram(name,v.id):img(name,'',true))+'</span>'
+ const name=v.finish?v.angles['Window wall'].img:v.angles?Object.values(v.angles)[0].img:v.img
+ return '<span class="thumb '+(v.finish?'bedCrop':r.key==='living'&&v.angles&&name!=='$size'?'tableCrop':'')+'">'+(name.startsWith('$')?diagram(name,v.id):img(name,'',true))+'</span>'
 }
 function option(v,i){
- let id=v.id,p=products[id],isTable=!!v.angles
- let caption=isTable?(id==='roxton'?'Tight fit · plan only':id==='lakiq'?'Raises to 23″':p.brand):v.kind
- return '<div class="option '+(i===index?'chosen':'')+'"><button data-choice="'+i+'" aria-pressed="'+(i===index)+'">'+thumb(v,room)+'<span><strong>'+v.label+'</strong><small>'+caption+'</small>'+(isTable?'<small>'+p.dim+'</small>':'')+'</span></button>'+shop(id,'Shop')+save(id)+'</div>'
+ let id=v.id,p=products[id],isTable=room.key==='living'&&!!v.angles
+ let caption=isTable?(id==='roxton'?'Tight fit · '+p.brand:id==='lakiq'?'Raises to 23″':p.brand):v.finish|| (v.pairs?'10″ lower · 8″ upper':v.kind)
+ return '<div class="option '+(i===index?'chosen':'')+'"><button data-choice="'+i+'" aria-pressed="'+(i===index)+'">'+thumb(v,room)+'<span><strong>'+v.label+'</strong><small>'+caption+'</small>'+(isTable||v.finish?'<small>'+p.dim+'</small>':'')+'</span></button>'+shop(id,'Shop')+save(id)+'</div>'
 }
 function roomLink(r){
  const v=r.views[prefs.picks[r.key]]||r.views[0]
  return '<a href="#'+r.key+'" class="roomlink">'+thumb(v,r)+'<span>'+r.name+'</span></a>'
 }
-function pin([id,x,y],i){
+function pin([id,x,y],i,frame=0){
  const name=id.startsWith('@')?byKey(id.slice(1)).name:products[id].name
- return '<button class="pin '+(id.startsWith('@')?'place':'')+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+esc(name)+'" data-pin="'+i+'" aria-expanded="false"><span></span></button>'
+ return '<button class="pin '+(id.startsWith('@')?'place':'')+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+esc(name)+'" data-frame="'+frame+'" data-pin="'+i+'" aria-expanded="false"><span></span></button>'
 }
 function renderRoom(){
  index=+prefs.picks[room.key]||0
  if(!room.views[index])index=0
  let v=room.views[index],isMap=room.key==='home'
- live=getView(v)
+ const mode=cameraMode(v),comparing=mode==='Compare all'
+ frames=comparing?room.views.filter(o=>o.finish).map(o=>o.angles['Window wall']):frameSet(v,mode)
+ live=comparing?v.angles['Window wall']:frames[0]
  const p=products[live.id]
- const views=v.angles?'<div class="angles">'+Object.entries(v.angles).map(([name,a])=>'<button data-angle="'+name+'" aria-pressed="'+(live===a)+'">'+name+'</button>').join('')+'</div>':''
+ const views=v.angles?'<div class="angles cameras">'+modes(v).map(name=>'<button data-angle="'+name+'" aria-pressed="'+(mode===name)+'">'+name+'</button>').join('')+'</div>':''
  const more=room.items.filter(id=>!room.views.some(v=>v.id===id))
- const media='<div class="stage '+(live.img.startsWith('$')||['plan','rod','bins','preston','officeplan'].includes(live.img)?'drawing':'')+'"><div class="visual">'+art(live,room)+'<div id="dots">'+live.pins.map(pin).join('')+'</div></div><div id="bubble" hidden></div></div>'
- let pick=p?'<div class="picked"><div class="row"><div>'+meta(p)+'<h3>'+p.name+'</h3></div>'+save(live.id)+'</div><div class="dim">'+p.dim+'</div><details><summary>Details</summary><p>'+p.desc+'</p></details><div class="row">'+shop(live.id,'View at '+p.brand)+'</div></div>':''
+ const type=comparing?'comparison':frames.length===2?'pair':live.img.startsWith('$')||['plan','rod','bins','preston','officeplan'].includes(live.img)?'drawing':v.angles?'wide':''
+ const media='<div class="stage '+type+'">'+frames.map((a,i)=>comparing?comparisonFrame(a,i):frameHtml(a,i,v)).join('')+'<div id="bubble" hidden></div></div>'
+ const dimensions=live.id==='lakiq'?'<details class="dims"><summary>Dimensions</summary>'+img('lakiqClosed','Closed dimensions',true)+img('lakiqLift','Raised dimensions',true)+'</details>':''
+ let pick=p?'<div class="picked"><div class="row"><div>'+meta(p)+'<h3>'+p.name+'</h3></div>'+save(live.id)+'</div><div class="dim">'+p.dim+'</div><details><summary>Details</summary><p>'+p.desc+'</p></details>'+dimensions+'<div class="row">'+shop(live.id,'View at '+p.brand)+'</div></div>':''
  const side=isMap?'<div class="maplist">'+rooms.slice(1).map(roomLink).join('')+'</div>':(room.views.length>1?'<div class="options">'+room.views.map(option).join('')+'</div>':'')+pick
  const list=more.length?'<section class="below"><h2>Also in this room</h2><div class="more">'+more.map(id=>row(id,room,false)).join('')+'</div></section>':''
- const tab=room.name
+ const tab=room.name, note=comparing?'Select a name to open both views. Sizes are width × depth × height.':live.note
  app.innerHTML='<div class="topline">'+title(tab,'')+selectRoom()+'</div>'+
- '<div class="layout"><section class="workspace">'+media+
- '<div class="tools"><span>'+live.kind+'</span><span class="toolset"><button data-dots aria-pressed="true">Hide dots</button><button data-zoom>Enlarge</button></span></div>'+views+
- '<div class="context">'+(live.note?'<p>'+live.note+'</p>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
+ '<div class="layout"><section class="workspace">'+views+media+
+ '<div class="tools"><span>'+live.kind+'</span><span class="toolset"><button data-dots aria-pressed="true">Hide dots</button>'+(frames.length===1?'<button data-zoom="0">Enlarge</button>':'')+'</span></div>'+
+ '<div class="context">'+(note?'<p>'+note+'</p>':'')+(v.finish?'<details class="scale"><summary>Compare dimensions</summary>'+diagram('$windowSizes',v.id)+'</details>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
  '<aside><div class="row"><h2>'+room.section+'</h2>'+(room.key==='living'?'<a class="subtle" href="#deciding">All options</a>':'')+'</div>'+side+'</aside></div>'+list+
  '<div class="roomnav"><h2>Room by room</h2><div class="rail">'+rooms.filter(r=>r!==room&&r.key!=='home').map(roomLink).join('')+'</div></div>'
  all('.pin').forEach(b=>{
@@ -111,7 +141,7 @@ function hidePin(){
 }
 function showPin(b){
  hidePin()
- const [id]=live.pins[+b.dataset.pin],el=$('#bubble'),at=b.getBoundingClientRect(),stage=$('.stage').getBoundingClientRect(),p=products[id],x=at.left+at.width/2-stage.left,y=at.top+at.height/2-stage.top
+ const id=pinTarget(b),el=$('#bubble'),at=b.getBoundingClientRect(),stage=$('.stage').getBoundingClientRect(),p=products[id],x=at.left+at.width/2-stage.left,y=at.top+at.height/2-stage.top
  activePin=b;b.setAttribute('aria-expanded','true')
  el.innerHTML='<button class="dismiss" data-dismiss aria-label="Close">×</button>'+(p?'<strong>'+p.name+'</strong><small>'+p.dim+' · '+(p.status==='Owned'?'Have it':p.status)+'</small><p>'+p.desc+'</p><div class="row">'+(p.url?shop(id):'<a href="#items/'+id+'">Item details</a>')+save(id)+'</div>':'<a href="#'+id.slice(1)+'">Open '+byKey(id.slice(1)).name+'</a>')
  el.hidden=false
@@ -122,6 +152,11 @@ function showPin(b){
 const groupFor=id=>rooms.find(r=>r.items.includes(id))
 const crop={vista:[40,75,2.4],water:[40,75,2.4],cora:[40,75,2.4],jean:[76,58,2],kalina:[45,75,1.2],bic:[60,35,1.7],stools:[65,62,2.2],mirror:[21,50,1.9],stack:[68,60,1.7],rack0:[23,73,1.55]}
 function preview(id,r){
+ const match=r.views.find(v=>v.id===id&&v.pairs)
+ if(match){
+  const pics=frameSet(match,'Both angles').map((a,i)=>'<figure>'+img(a.img,a.label,true)+'<figcaption>'+match.pairs['Both angles'][i]+' · '+a.kind+'</figcaption></figure>')
+  return '<div class="inroom">'+pics.join('')+'</div>'
+ }
  const v=findView(r,id),src=custom[id]||v?.img,p=products[id]
  if(!src)return ''
  let cap=custom[id]?(src==='$drawing'?'Schematic':'Product photo'):v.kind
@@ -168,9 +203,12 @@ function routeTo(){
  if(!byKey(key)&&!['items','deciding'].includes(key))key='living'
  route=key;room=byKey(key);filter='All';query='';group='all';openKey=item&&Object.hasOwn(products,item)?item:null
  if(key==='deciding'&&!item)openKey=byKey('living').views[prefs.picks.living||0].id
- if(key==='living'&&['roxton','lakiq'].includes(item)){
-   prefs.picks.living=byKey('living').views.findIndex(v=>v.id===item)
-   prefs.angle=item==='lakiq'?'Raised':'Size study'
+ if(room&&key==='primary'&&item==='compare'){
+   if(!room.views[prefs.picks[key]]?.finish)prefs.picks[key]=0
+   prefs.angle='Compare all'
+ }else if(room&&item){
+   const pos=room.views.findIndex(v=>v.id===item)
+   if(pos>=0){prefs.picks[key]=pos;prefs.angle='Both angles'}
  }
  if(room)renderRoom();else buildList()
  let tab=room?(key==='home'?'plan':'rooms'):(key==='deciding'?'decide':'items')
@@ -182,7 +220,7 @@ function routeTo(){
 function rerender(focus){
  hidePin();renderRoom()
  $(focus)?.focus({preventScroll:true})
- if(matchMedia('(max-width: 880px)').matches&&$('.stage').getBoundingClientRect().top<0)$('.stage').scrollIntoView({block:'start'})
+ const top=$('.cameras')||$('.stage');if(top.getBoundingClientRect().top<0)top.scrollIntoView({block:'start'})
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='roomPick')location.hash=e.target.value
@@ -200,23 +238,23 @@ document.addEventListener('click',e=>{
   tell('heart-'+id,s.includes(id)?'yes':'no');all('[data-save="'+id+'"]').forEach(k=>k.setAttribute('aria-pressed',s.includes(id)))
   $('#announce').textContent=products[id].name+(i<0?' shortlisted':' removed from shortlist')
   if(filter==='Shortlist'&&!room)results()
- }else if('pin' in d){let id=live.pins[+d.pin][0];if(id.startsWith('@'))location.hash=id.slice(1);else showPin(b)}
+ }else if('pin' in d){let id=pinTarget(b);if(id.startsWith('@'))location.hash=id.slice(1);else showPin(b)}
  else if('dismiss' in d)hidePin()
- else if('choice' in d){
-  let v=room.views[+d.choice]
-  if(v.id==='roxton')prefs.angle='Size study'
-  if(v.id==='lakiq'&&prefs.angle!=='Size study'&&!v.angles[prefs.angle])prefs.angle='Raised'
-  if(v.angles&&prefs.angle.startsWith('Dusk')&&!v.angles[prefs.angle])prefs.angle=prefs.angle.endsWith('kitchen')?'Kitchen':'Balcony'
-  pick(room.key,+d.choice);rerender('[data-choice="'+d.choice+'"]')
+ else if('choice' in d||'both' in d){
+  if('both' in d || prefs.angle==='Compare all')prefs.angle='Both angles'
+  const n=+(d.both??d.choice)
+  let v=room.views[n]
+  if(v.pairs&&!modes(v).includes(prefs.angle))prefs.angle='Both angles'
+  pick(room.key,n);rerender('[data-choice="'+n+'"]')
   $('#announce').textContent=v.label+' · '+live.kind
  }else if('angle' in d){prefs.angle=d.angle;rerender('[data-angle="'+d.angle+'"]')}
- else if('dots' in d){let el=$('#dots');el.hidden=!el.hidden;b.textContent=el.hidden?'Show dots':'Hide dots';b.setAttribute('aria-pressed',!el.hidden)}
- else if('zoom' in d){$('#zoomArt').innerHTML=art(live,room);$('#zoom').showModal()}
+ else if('dots' in d){const hide=b.getAttribute('aria-pressed')==='true';all('.dots').forEach(el=>el.hidden=hide);b.textContent=hide?'Show dots':'Hide dots';b.setAttribute('aria-pressed',!hide)}
+ else if('zoom' in d){$('#zoomArt').innerHTML=art(frames[+d.zoom||0],room);$('#zoom').showModal()}
  else if('close' in d)$('#zoom').close()
  else if('filter' in d){filter=d.filter;openKey=null;buildList()}
  else if('see' in d){
   const [k,n,img]=d.see.split(':'),v=byKey(k).views[+n];pick(k,+n)
-  if(v.angles)prefs.angle=Object.keys(v.angles).find(key=>v.angles[key].img===img)||'Balcony'
+  if(v.angles)prefs.angle=v.pairs?'Both angles':Object.keys(v.angles).find(key=>v.angles[key].img===img)||'Balcony'
   if(location.hash==='#'+k)routeTo();else location.hash=k
  }
 })
