@@ -1,6 +1,6 @@
 name: Keep the site as built
 # Puts back any site file changed by a commit that did not come from Claude.
-# data/additions.json is the one file other helpers may change.
+# Other helpers may change data/additions.json and anything in mockups/.
 on:
   push:
     branches: [main]
@@ -22,7 +22,7 @@ jobs:
         run: |
           good=$(git log -1 --format=%H --grep='^Claude-Session: ')
           [ -n "$good" ] || exit 0
-          git checkout "$good" -- . ':(exclude)data/additions.json'
+          git checkout "$good" -- . ':(exclude)data/additions.json' ':(exclude)mockups'
           if ! python3 -c "import json;assert isinstance(json.load(open('data/additions.json')),list)"; then
             git checkout "$good" -- data/additions.json
           fi
