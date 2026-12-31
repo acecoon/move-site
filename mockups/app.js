@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], app=$('#app')
 const byKey=k=>rooms.find(r=>r.key===k), esc=t=>String(t).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 3.6 12a5.65 5.65 0 0 1 8.4-7.55A5.65 5.65 0 0 1 20.4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'
-let prefs={bare:false,picks:{},saved:[],angle:'Both angles'}, filter='All', query='', group='all', live, frames=[], route, room, index, openKey, activePin, hideTimer
+let prefs={wall:"grid",bare:false,picks:{},saved:[],angle:'Both angles'}, filter='All', query='', group='all', live, frames=[], route, room, index, openKey, activePin, hideTimer
 for(const r of rooms){
  const view=purchasedView(r)
  if(view)prefs.picks[r.key]=r.views.indexOf(view)
@@ -30,7 +30,7 @@ window.addEventListener('message',e=>{
  for(const r of rooms){
   // An explicit link takes priority over an older saved selection.
   const direct=location.hash.split('/')[1]
-  if(room===r&&(direct==='compare'||r.views.some(v=>v.id===direct)))continue
+  if(room===r&&((r.key==='entry'&&['photos','prints','art'].includes(direct))||direct==='compare'||r.views.some(v=>v.id===direct)))continue
   const i=r.views.findIndex(v=>choiceName(v)===data[pickName(r)])
   if(i>=0&&alternative(r.views[i].id))continue
   if(i>=0&&prefs.picks[r.key]!==i){
@@ -64,7 +64,11 @@ function meta(p){
  const state=p.status==='Bought'?'<span class="purchased">'+statusText(p)+'</span>':statusText(p)
  return '<span class="meta">'+esc(p.brand)+' <i>·</i> '+state+'</span>'
 }
-function img(name,alt,lazy=false){
+function img(name,alt,lazy=false,mode=prefs.wall){
+ // Thumbnails, enlarged views and the depth guide all use the same camera.
+ if(mode==='grid'&&Object.hasOwn(wallCameras,name)){
+  return '<img data-wall-camera="'+name+'" src="media/'+wallCameras[name][0]+'.webp'+assetQuery+'" alt="'+esc(alt)+'">'
+ }
  return '<img '+(lazy?'loading="lazy" ':'')+'src="media/'+name+'.webp'+assetQuery+'" alt="'+esc(alt)+'">'
 }
 function art(v,r){
@@ -87,7 +91,15 @@ function cameraMode(v){
 }
 // The clear-wall comparison keeps each camera and removes only the artwork pin.
 function wallVersion(frame){
- if(!prefs.bare||!frame?.bareImage)return frame
+ if(!frame?.bareImage)return frame
+ if(!prefs.bare){
+  const pins=frame.pins.map(pin=>{
+   if(pin[0]!=='prints'||prefs.wall==='row')return pin
+   const at={s42A:[74,30],printWall:[20,37],printDetail:[34,31],$depth:[74,18.6]}[frame.img]
+   return at?['prints',...at]:pin
+  })
+  return {...frame,originalImage:frame.img,pins,note:frame.img.startsWith('print')?wallLayoutNote(prefs.wall):frame.note}
+ }
  return {...frame,bareWall:true,originalImage:frame.img,img:frame.bareImage,
   label:frame.bareLabel||frame.label,note:frame.bareNote||frame.note,
   pins:frame.pins.filter(([id])=>id!=='prints')}
@@ -104,7 +116,8 @@ function modes(v){
 }
 // Measurements remain in this tab while the user switches between cameras.
 // A blank wall or room field is never treated as a confirmed dimension.
-const fitValues={prints:{gap:'2'},gotham:{sofa:'16'}}
+const frameDefaults=()=>({width:'19',height:'22',gap:'4'})
+const fitValues={prints:frameDefaults(),gotham:{sofa:'16'}}
 const asInches=n=>Number(n.toFixed(2))+'″'
 function fitResult(key,values){
  const number=(field,allowZero=false)=>{
@@ -114,21 +127,7 @@ function fitResult(key,values){
   if(!/^(?:\d+\.?\d*|\.\d+)$/.test(v)||!Number.isFinite(value)||value<0||(!allowZero&&value===0))return NaN
   return value
  }
- if(key==='prints'){
-  const widths=['w1','w2','w3','w4'].map(k=>number(k)),wall=number('wall'),gap=number('gap',true)
-  if([...widths,gap,wall].some(Number.isNaN))return 'Use positive widths and a gap of zero or more.'
-  if(widths.includes(null)||gap===null){
-   if(widths.every(x=>x===null)&&gap===2&&wall===null)return 'Example only · Four 18″ frames with 2″ gaps need 78″ before end margins.'
-   return 'Enter four outside frame widths and the gap to calculate the row.'
-  }
-  const width=widths.reduce((a,b)=>a+b,0)+gap*3
-  const total='Row width '+asInches(width)+'. '
-  if(wall===null)return total+'Enter the clear wall width to check the fit.'
-  const spare=wall-width
-  if(spare< -1e-7)return total+'Too wide by '+asInches(-spare)+'.'
-  if(spare<1e-7)return total+'No space left at either end.'
-  return total+'Centered, about '+asInches(spare/2)+' remains at each end.'
- }
+ if(key==='prints')return wallFit(values,number,prefs.wall)
  const [length,depth,travel]=gothamInches()
  const span=number('span'),across=number('across'),sofa=number('sofa',true)
  if([span,across,sofa].some(Number.isNaN))return 'Use positive room widths and a sofa gap of zero or more.'
@@ -146,11 +145,11 @@ function fitResult(key,values){
 }
 function fitPanel(key,expanded){
  const fields=key==='prints'?
-  [['wall','Clear wall width'],['gap','Gap between frames'],['w1','Frame 1'],['w2','Frame 2'],['w3','Frame 3'],['w4','Frame 4']]:
+  [['width','Frame width'],['height','Frame height'],['gap','Gap between frames'],['wall','Clear wall width']]:
   [['span','Chaise to balcony wall'],['across','Sofa to TV unit'],['sofa','Sofa to table']]
  const values=fitValues[key]
  const inputs=fields.map(([id,label])=>'<label>'+label+'<input data-field="'+id+'" type="text" inputmode="decimal" autocomplete="off" maxlength="9" value="'+esc(values[id]||'')+'" placeholder="inches"></label>').join('')
- const help=key==='prints'?'Measure each frame edge to edge, left to right. Exclude door swings, switches and trim from the clear wall width.':
+ const help=key==='prints'?'The starting sizes are estimates for four equal frames. Measure one outer frame and the clear span between trim and switches. The fields recalculate the fit only.':
   'Measure from the sofa front to the TV unit face. The drawer opens toward the TV. Calculations use the metric dimensions. The diagrams keep the original plan estimates.'
  return '<details class="fitPanel" data-fit="'+key+'" '+(expanded?'open':'')+'><summary>'+(key==='prints'?'Will the four frames fit?':'Check your table clearances')+'</summary>'+
   '<p>'+help+'</p><div class="row"><span>All measurements in inches</span><button type="button" class="textbtn" data-fit-reset="'+key+'">Reset</button></div>'+
@@ -167,7 +166,7 @@ document.addEventListener('input',e=>{
 
 
 function frameHtml(a,i,v){
- const label=Object.keys(v.angles||{}).find(k=>v.angles[k]===a||(a.bareWall&&v.angles[k].img===a.originalImage))||a.label
+ const label=Object.keys(v.angles||{}).find(k=>v.angles[k]===a||(a.originalImage&&v.angles[k].img===a.originalImage))||a.label
  const download=v.pairs&&!a.img.startsWith("$")?'<a class="saveView" href="media/'+esc(a.img)+'.webp'+assetQuery+'" download="'+esc(a.img)+'.webp" target="_blank" rel="noopener" aria-label="Save view · '+esc(a.label)+'">Save view ↓</a>':''
  const tag=frames.length===2?'<span class="camera">'+esc(label)+'</span>':''
  const zoom=frames.length===2?'<button class="magnify" data-zoom="'+i+'" aria-label="Enlarge '+esc(label)+'"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M2 12V18H8M12 18H18V12"/></svg></button>':''
@@ -210,8 +209,10 @@ function renderRoom(){
  if(!isMap)lastRoom=room.key
  $('#n-rooms').setAttribute('href','#'+lastRoom)
  $('#n-decide').setAttribute('href',decidingItem(v.id)?'#deciding/'+v.id:'#deciding')
+ const pictureLink=room.key==='entry'&&!v.pairs?.['Picture wall']?'<a class="subtle wallShortcut" href="#entry/s42/prints">View picture wall ↗</a>':''
  const wallToggle=frames.some(a=>a.bareImage)?'<div class="wallSwitch" role="group" aria-label="Wall opposite the skateboards">'+
-  '<button data-wall="prints" aria-pressed="'+!prefs.bare+'">Four prints</button>'+
+  '<button data-wall="grid" aria-pressed="'+(prefs.wall==='grid')+'">2 × 2 grid</button>'+
+  '<button data-wall="row" aria-pressed="'+(prefs.wall==='row')+'">One row</button>'+
   '<button data-wall="bare" aria-pressed="'+prefs.bare+'">Bare wall</button></div>':''
  const views=v.angles?'<div class="angles cameras">'+modes(v).map(name=>'<button data-angle="'+name+'" aria-pressed="'+(mode===name)+'">'+name+'</button>').join('')+'</div>':''
  const extra=room.items.filter(id=>!room.views.some(v=>v.id===id))
@@ -229,11 +230,12 @@ function renderRoom(){
  const fit=v.id==='gotham'?fitPanel('gotham',false):v.id==='s42'&&frames.some(a=>a.bareImage)?fitPanel('prints',mode==='Picture wall'):''
  const tab=room.name, note=comparing?'Select a name to open both views. Sizes are width × depth × height.':live.note
  app.innerHTML='<div class="topline">'+title(tab,'')+selectRoom()+'</div>'+
- '<div class="layout"><section class="workspace">'+views+wallToggle+media+
+ '<div class="layout"><section class="workspace">'+views+pictureLink+wallToggle+media+
  '<div class="tools"><span>'+live.kind+'</span><span class="toolset"><button data-dots aria-pressed="true">Hide dots</button>'+(frames.length===1?'<button data-zoom="0">Enlarge</button>':'')+'</span></div>'+
- '<div class="context">'+(note?'<p>'+note+'</p>':'')+(mode==='Picture wall'?'<a class="subtle" href="#entry/s42/hallway'+(prefs.bare?'/bare':'')+'">View from the front door ↗</a>':'')+fit+(v.finish?'<details class="scale"><summary>Compare dimensions</summary>'+diagram('$windowSizes',v.id)+'</details>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
+ '<div class="context">'+(note?'<p>'+note+'</p>':'')+(mode==='Picture wall'?'<a class="subtle" href="#entry/s42/hallway'+(prefs.wall==='grid'?'':'/'+prefs.wall)+'">View from the front door ↗</a>':'')+fit+(v.finish?'<details class="scale"><summary>Compare dimensions</summary>'+diagram('$windowSizes',v.id)+'</details>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
  '<aside><div class="row"><h2>'+room.section+'</h2>'+(room.key==='living'?'<a class="subtle" href="#deciding/tables">Compare tables</a>':purchasedView(room)?'<a class="subtle" href="#items/bought">Bought</a>':'')+'</div>'+side+'</aside></div>'+list+references+
  '<div class="roomnav"><h2>Room by room</h2><div class="rail">'+rooms.filter(r=>r!==room&&r.key!=='home').map(roomLink).join('')+'</div></div>'
+ prepareWallViews(app)
  all('.pin').forEach(b=>{
   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showPin(b)})
   b.addEventListener('focus',()=>showPin(b))
@@ -252,7 +254,7 @@ function showPin(b){
  hidePin()
  const id=pinTarget(b),el=$('#bubble'),at=b.getBoundingClientRect(),stage=$('.stage').getBoundingClientRect(),p=products[id],x=at.left+at.width/2-stage.left,y=at.top+at.height/2-stage.top
  activePin=b;b.setAttribute('aria-expanded','true')
- el.innerHTML='<button class="dismiss" data-dismiss aria-label="Close">×</button>'+(p?'<strong>'+p.name+'</strong><small>'+p.dim+' · '+(p.status==='Owned'?'Have it':statusText(p))+'</small><p>'+p.desc+'</p><div class="row">'+(p.url?shop(id):'<a href="#items/'+id+'">Item details</a>')+save(id)+'</div>':'<a href="#'+id.slice(1)+'">Open '+byKey(id.slice(1)).name+'</a>')
+ el.innerHTML='<button class="dismiss" data-dismiss aria-label="Close">×</button>'+(p?'<strong>'+p.name+'</strong><small>'+p.dim+' · '+(p.status==='Owned'?'Have it':statusText(p))+'</small><p>'+p.desc+'</p><div class="row">'+(id==='prints'&&prefs.angle!=='Picture wall'?'<a href="#entry/s42/prints">See picture wall ↗</a>':p.url?shop(id):'<a href="#items/'+id+'">Item details</a>')+save(id)+'</div>':'<a href="#'+id.slice(1)+'">Open '+byKey(id.slice(1)).name+'</a>')
  el.hidden=false
  let top=y>el.offsetHeight+15?y-el.offsetHeight-12:y+12
  el.style.left=Math.min(Math.max(6,x-el.offsetWidth/2),stage.width-el.offsetWidth-6)+'px'
@@ -263,11 +265,11 @@ function preview(id,r){
  const match=pairFor(r,products[id].shownWith||id)
  if(match){
   const views=pairedViews(match).map(({mode,views})=>{
-   const pics=views.map(({label,frame})=>'<figure>'+img(frame.img,frame.label,true)+'<figcaption>'+esc(label)+' · '+esc(frame.kind)+'</figcaption></figure>').join('')
+   const pics=views.map(({label,frame})=>'<figure>'+img(frame.img,frame.label,true,'grid')+'<figcaption>'+esc(label)+' · '+esc(frame.kind)+'</figcaption></figure>').join('')
    return [mode,'<div class="inroom">'+pics+'</div>']
   })
   const depthLink=match.angles.Depth?'<a class="subtle" href="#entry/'+match.id+'/depth">See shelf depth from the door ↗</a>':''
-  if(id==='prints')return '<a class="subtle" href="#entry/s42/prints">Compare with a bare wall ↗</a>'+views.find(([name])=>name==='Picture wall')[1]
+  if(id==='prints')return '<a class="subtle" href="#entry/s42/prints">2 × 2 grid, row or bare wall ↗</a>'+views.find(([name])=>name==='Picture wall')[1]
   const deckLink=id==='decks'?'<a class="subtle" href="#entry/s42/decks">See deck spacing ↗</a>':''
   return (deckLink||depthLink)+views.map(([mode,pics])=>mode==='Both angles'?pics:'<details class="alternate"><summary>'+esc(mode)+'</summary>'+pics+'</details>').join('')
  }
@@ -337,12 +339,21 @@ function results(){
  }
  if(out&&filter==='Bought')out='<h2 class="buyCount">'+quantity+(quantity===1?' piece':' pieces')+' bought</h2>'+out
  $('#results').innerHTML=out||'<p class="empty">No matches. Try another room or filter.</p>'
+ prepareWallViews($('#results'))
  $('#announce').textContent=filter==='Bought'?quantity+' bought':n+' items'
 }
 function routeTo(){
  hidePin()
  let [key,item,view,wall]=location.hash.slice(1).split('/')
- if(key==='entry')prefs.bare=wall==='bare'||view==='bare'
+ if(['art','prints','photos'].includes(key)){key='entry';item='s42';view='prints'}
+ if(key==='entry'){
+  if(['art','photos','prints'].includes(item)){item='s42';view='prints'}
+  if(['photos','photo-wall','picture-wall','art'].includes(view))view='prints'
+  if(view==='prints')item='s42'
+  prefs.wall=['bare','row'].includes(wall)?wall:['bare','row'].includes(view)?view:'grid'
+  prefs.bare=prefs.wall==='bare'
+ }
+ if(key==='items'&&item==='photos')item='prints'
  if(!byKey(key)&&!['items','deciding'].includes(key))key='living'
  // Keep bookmarked previews available when their status changes.
  if(key==='deciding'&&Object.hasOwn(products,item)&&!decidingItem(item))key='items'
@@ -375,7 +386,7 @@ function routeTo(){
   $('#n-rooms').setAttribute('href','#'+lastRoom)
   buildList()
  }
- let tab=room?(key==='home'?'plan':'rooms'):(key==='deciding'?'decide':'items')
+ let tab=room?.key==='entry'&&prefs.angle==='Picture wall'?'art':room?(key==='home'?'plan':'rooms'):(key==='deciding'?'decide':'items')
  all('nav a').forEach(a=>a.id==='n-'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
  document.title=(tablesOnly?'Coffee tables':room?.name||(key==='deciding'?'Still deciding':'Item list'))+' · Mockups'
  window.scrollTo(0,0)
@@ -389,12 +400,16 @@ function updateRoomLink(item){
  const mode=prefs.angle
  const tableMode=room.key==='living'&&pairFor(room,item)?.angles?.[mode]&&({'Drawer open':'/drawer','Size study':'/size'}[mode])
  const section=tableMode||angles&&({'Depth':'/depth','Deck wall':'/decks','Picture wall':'/prints','Hallway':'/hallway'}[mode]||'')
- const showBare=angles?.Hallway?.bareImage&&prefs.bare&&['Both angles','Hallway','Depth','Picture wall'].includes(mode)
- const view=(section||'')+(showBare?'/bare':'')
+ const showBare=angles?.Hallway?.bareImage&&prefs.wall!=='grid'&&['Both angles','Hallway','Depth','Picture wall'].includes(mode)
+ const view=(section||'')+(showBare?'/'+prefs.wall:'')
  try{history.replaceState(null,'','#'+room.key+slug+view)}catch{}
 }
 function rerender(focus){
  hidePin();renderRoom()
+ if(room.key==='entry'){
+  const nav=prefs.angle==='Picture wall'?'n-art':'n-rooms'
+  all('nav a').forEach(a=>a.id===nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
+ }
  $(focus)?.focus({preventScroll:true})
  const top=$('.cameras')||$('.stage');if(top.getBoundingClientRect().top<0)top.scrollIntoView({block:'start'})
 }
@@ -411,7 +426,7 @@ document.addEventListener('click',e=>{
  if(!b)return
  if('fitReset' in d){
   const key=d.fitReset,box=b.closest('[data-fit]')
-  fitValues[key]=key==='prints'?{gap:'2'}:{sofa:'16'}
+  fitValues[key]=key==='prints'?frameDefaults():{sofa:'16'}
   for(const input of box.querySelectorAll('input[data-field]'))input.value=fitValues[key][input.dataset.field]||''
   box.querySelector('output').textContent=fitResult(key,fitValues[key])
   return
@@ -428,20 +443,22 @@ document.addEventListener('click',e=>{
   const n=+(d.both??d.choice)
   let v=room.views[n]
   if(v.pairs&&!modes(v).includes(prefs.angle))prefs.angle='Both angles'
+  if(room.key==='entry'&&!v.pairs?.['Picture wall'])prefs.angle='Both angles'
   pick(room.key,n);updateRoomLink(v.id);rerender('[data-choice="'+n+'"]')
   $('#announce').textContent=v.label+' · '+live.kind
  }else if('wall' in d){
+  prefs.wall=d.wall
   prefs.bare=d.wall==='bare'
   updateRoomLink(room.views[index].id)
   rerender('[data-wall="'+d.wall+'"]')
-  $('#announce').textContent=prefs.bare?'Bare wall opposite the decks':'Four prints opposite the decks'
+  $('#announce').textContent=wallLayoutNote(prefs.wall)
  }else if('angle' in d){
   prefs.angle=d.angle
   if(room.key==='primary'||room.key==='entry'||room.key==='living')updateRoomLink(d.angle==='Compare all'?'compare':room.views[index].id)
   rerender('[data-angle="'+d.angle+'"]')
  }
  else if('dots' in d){const hide=b.getAttribute('aria-pressed')==='true';all('.dots').forEach(el=>el.hidden=hide);b.textContent=hide?'Show dots':'Hide dots';b.setAttribute('aria-pressed',!hide)}
- else if('zoom' in d){$('#zoomArt').innerHTML=art(frames[+d.zoom||0],room);$('#zoom').showModal()}
+ else if('zoom' in d){$('#zoomArt').innerHTML=art(frames[+d.zoom||0],room);prepareWallViews($('#zoomArt'));$('#zoom').showModal()}
  else if('close' in d)$('#zoom').close()
  else if('filter' in d){
   filter=d.filter;openKey=null
@@ -455,6 +472,11 @@ document.addEventListener('click',e=>{
   if(v.angles)prefs.angle=v.pairs?'Both angles':Object.keys(v.angles).find(key=>v.angles[key].img===img)||'Balcony'
   if(location.hash==='#'+k)routeTo();else location.hash=k+'/'+v.id
  }
+})
+// The original item and its ID remain in the public catalog.
+Object.assign(products.prints,{
+ dim:'4 frames · estimated size',
+ desc:'Compare a compact grid with one long row. Use the spacing calculator to check the outside measurements and the margins at both ends.'
 })
 window.addEventListener('hashchange',routeTo)
 window.addEventListener('resize',hidePin)
