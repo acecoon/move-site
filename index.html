@@ -217,12 +217,12 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 
 <section class="view" id="v-storage">
 <h2 class="big">Going to storage</h2><p class="sub" id="s-sub"></p>
-<div class="pics" data-stor></div>
+<div class="pics" data-stor><p class="note">Loading the pictures...</p></div>
 <h2 class="big">You decide</h2><p class="sub">These don't have a place yet. Austin, storage or not coming?</p>
 <div class="pics" data-ask></div>
 <div class="list" id="s-more"></div>
 <h2 class="big">Where it is in New York</h2><p class="sub">Orange goes to storage. The numbers match the pictures.</p>
-<div class="plan ny" data-ny></div>
+<div class="plan ny" data-ny><p class="note">Loading the plan...</p></div>
 <details class="fold"><summary>For later: Dallas storage</summary><p class="body" style="padding:0 0 8px">3 more counter stools are in your Dallas unit. It is separate from this move. After the move, plan what to bring to Austin.</p></details>
 <details class="fold"><summary>The storage unit</summary><p class="body" id="s-unit" style="padding:0 0 8px"></p></details>
 </section>
@@ -262,10 +262,10 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <div class="grid2" id="mv-addr"></div>
 <h2 class="sec">New York: what goes to storage</h2>
 <p class="lead">Orange goes to the storage unit. Everything gray goes to the Austin apartment. Spots are approximate.</p>
-<div class="plan ny" data-ny></div>
+<div class="plan ny" data-ny><p class="note">Loading the plan...</p></div>
 <h2 class="sec">For the storage unit</h2>
 <p class="lead" id="mv-unit"></p>
-<div class="pics" data-stor></div>
+<div class="pics" data-stor><p class="note">Loading the pictures...</p></div>
 <h2 class="sec">The couch goes to two places</h2>
 <div id="mv-couch" class="couch"></div>
 <h2 class="sec">Ask Abby before loading</h2>
@@ -445,7 +445,7 @@ async function open_(blob,raw){const k=await crypto.subtle.importKey('raw',raw,'
 async function derive(blob,pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(blob.salt),iterations:blob.iter},k,256))}
 async function openMovers(key){M=await open_(await get('data/movers.json'),b64(key));mkey=key;renderMovers(M);document.querySelectorAll('[data-plan]').forEach(i=>i.src=M.plan);
   load(RAW+'movers-plan.json?t='+Date.now(),10000,{cache:'no-store'}).then(j=>j&&open_(j,b64(key))).then(x=>{if(x&&/^data:image\/jpeg/.test(x.plan))document.querySelectorAll('[data-plan]').forEach(i=>i.src=x.plan)}).catch(()=>{})}
-async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;mkey=D.moversKey;renderAll();synced=startSync();findMockups();openMovers(D.moversKey).catch(()=>{$('mv-lead').textContent='This page could not load. Check your connection and reload.'});loadNotes()}
+async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;mkey=D.moversKey;renderAll();synced=startSync();findMockups();openMovers(D.moversKey).catch(()=>{document.querySelectorAll('[data-stor],[data-ny]').forEach(e=>e.innerHTML='<p class="note">This could not load. Check your connection and reload.</p>');$('mv-lead').textContent='This page could not load. Check your connection and reload.'});loadNotes()}
 async function loadNotes(){
   const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;
   try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length){$('add-n').textContent=a.length;box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}}catch(e){}}
