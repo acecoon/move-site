@@ -162,6 +162,8 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <a href="#home">Today</a><a href="#layout">Layout</a><a href="#furniture">Furniture</a><a href="#costs">Costs</a><a href="#movers">Movers</a><a href="#more">More</a>
 </div></nav>
 <main>
+<section class="view on" id="v-boot"><p class="lead" id="boot" role="status">Opening...</p><noscript><p>This site needs JavaScript turned on.</p></noscript></section>
+<script>addEventListener('error',function(e){if(e.message&&document.getElementById('v-boot').classList.contains('on'))document.getElementById('boot').textContent='This page did not open properly. Reload it, or send Claude this: '+e.message});setTimeout(function(){var b=document.getElementById('boot');if(b.textContent==='Opening...')b.textContent='Still opening. If this stays, reload the page.'},12000)</script>
 <section class="view" id="v-gate"><form class="panel gate" id="gate">
 <h2>Abby's pages</h2>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
@@ -326,9 +328,9 @@ function renderLinks(){const m=getL('links'),row=(k,v)=>`<div class="item"><div 
 const vis=o=>({exists:!!o,metadata:{fromCache:false},data:()=>o});
 let seed=null,saveT=0,pending=null,lastAt=0;
 async function flush(){clearTimeout(saveT);if(!pending||!token)return;const v=pending;pending=null;status('Saving...');try{await queue(()=>put('layout.json',v));if(!pending)status('Saved on all your devices.')}catch(e){pending=pending||v;status('Saved on this device. It will try your other devices again with your next change.')}}
-window.moveDb={doc:p=>({get:async()=>{if(p!=='layouts/current')return vis(null);let r=null;if(token)r=await queue(()=>pull('layout.json'));const v=r&&(r.savedAt||0)>=(seed.current.savedAt||0)?r:seed.current;lastAt=Math.max(lastAt,v.savedAt||0);return vis(v)},
+window.moveDb={doc:p=>({get:async()=>{if(p!=='layouts/current')return vis(null);await synced;let r=null;if(token)r=await queue(()=>pull('layout.json'));const v=r&&(r.savedAt||0)>=(seed.current.savedAt||0)?r:seed.current;lastAt=Math.max(lastAt,v.savedAt||0);return vis(v)},
   set:async v=>{if(p==='layouts/current'){if(seen===JSON.stringify(v.items))return;seen=JSON.stringify(v.items);pending=v;lastAt=v.savedAt;status(token?'Saving...':'Saved on this device.');clearTimeout(saveT);saveT=setTimeout(flush,2500)}else if(token)await queue(()=>put(p+'.json',v)).catch(()=>{})}}),
-  collection:()=>({get:async()=>{const out=seed.versions.map(v=>({id:v.id,data:()=>v}));if(token)try{const l=await gget('versions');for(const f of l||[]){const v=await pull('versions/'+f.name).catch(()=>null);if(v)out.push({id:f.name.replace('.json',''),data:()=>v})}}catch(e){}return{docs:out}}})};
+  collection:()=>({get:async()=>{await synced;const out=seed.versions.map(v=>({id:v.id,data:()=>v}));if(token)try{const l=await gget('versions');for(const f of l||[]){const v=await pull('versions/'+f.name).catch(()=>null);if(v)out.push({id:f.name.replace('.json',''),data:()=>v})}}catch(e){}return{docs:out}}})};
 let seen='',edHtml=null;
 async function loadEditor(){const f=$('ed-f');if(!edHtml){const x=await open_(await get('data/editor.json'),okey);seed=x.seed;edHtml=x.html}
   seen='';f.srcdoc=edHtml}
@@ -338,7 +340,8 @@ document.addEventListener('visibilitychange',async()=>{if(document.hidden)return
 $('ed-mv').addEventListener('click',async()=>{const m=$('ed-st');if(!token){m.textContent='First, set up saving on all your devices.';return}m.textContent='Sending...';try{const x=$('ed-f').contentWindow.planPicture(),im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.svg);await im.decode();const c=document.createElement('canvas');c.width=x.w;c.height=x.h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,x.w,x.h);g.drawImage(im,0,0,x.w,x.h);
   const pic={plan:c.toDataURL('image/jpeg',.85),at:Date.now()};await queue(async()=>{const j=await gget('movers-plan.json');if(j)shas['movers-plan.json']=j.sha;await put('movers-plan.json',pic,b64(D.moversKey))});document.querySelectorAll('#v-movers [data-plan]').forEach(i=>i.src=pic.plan);m.textContent='Sent. Movers will see it in about 5 minutes.'}catch(e){m.textContent='That did not send. Check your connection and try again.'}});
 const syncAll=()=>Promise.allSettled([syncL('removed'),syncL('links'),syncL('checks')]);
-async function startSync(){try{const r=await fetch(RAW+'token.json?t='+Date.now(),{cache:'no-store'});if(r.ok){token=(await open_(await r.json(),okey)).token;$('sync').hidden=$('ed-sync').hidden=true;await syncAll()}}catch(e){}}
+let synced=Promise.resolve();
+async function startSync(){try{const j=await load(RAW+'token.json?t='+Date.now(),8000,{cache:'no-store'});if(j){token=(await open_(j,okey)).token;$('sync').hidden=$('ed-sync').hidden=true;syncAll()}}catch(e){}}
 $('tokf').addEventListener('submit',async e=>{e.preventDefault();const m=$('tok-m');m.textContent='Checking...';const old=token;token=$('tok').value.trim();try{await pull('token.json').catch(x=>{if(x.status)throw x});await put('token.json',{token});$('tok').value='';$('sync').hidden=$('ed-sync').hidden=true;await syncAll();if(edHtml)loadEditor();status('Saving across your devices is on.')}catch(x){token=old;m.textContent=x.status===401?'GitHub did not accept that code. Copy it again.':x.status===403||x.status===404?'That code can\'t save to move-site. Check steps 2 and 3, then make a new code.':'That did not work. Check your connection and try again.'}});
 const boughtRe=/ordered|scheduled|delivered/i;
 function orderRow(o,btn){const bought=boughtRe.test(o.status),A=(u,l)=>okUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`:'';
@@ -380,13 +383,16 @@ function renderAll(){renderHome();renderFurniture();renderCosts();renderUpdates(
 
 // ---------- unlocking ----------
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const get=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error(p);return r.json()};
+// every request gives up after a while, so a stuck one can never leave the page blank
+async function load(u,ms,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{...opt,signal:c.signal});return r.ok?await r.json():null}finally{clearTimeout(t)}}
+const get=async p=>{for(let i=0;;i++)try{const j=await load(p,i?25000:12000,{cache:i?'reload':'no-cache'});if(j==null)throw new Error(p);return j}catch(e){if(i)throw e}};
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 async function open_(blob,raw){const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},k,b64(blob.ct));return JSON.parse(new TextDecoder().decode(p))}
 async function derive(blob,pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(blob.salt),iterations:blob.iter},k,256))}
 async function openMovers(key){M=await open_(await get('data/movers.json'),b64(key));mkey=key;renderMovers(M);document.querySelectorAll('[data-plan]').forEach(i=>i.src=M.plan);
-  fetch(RAW+'movers-plan.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j&&open_(j,b64(key))).then(x=>{if(x&&/^data:image\/jpeg/.test(x.plan))document.querySelectorAll('[data-plan]').forEach(i=>i.src=x.plan)}).catch(()=>{})}
-async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;await openMovers(D.moversKey);renderAll();await startSync();
+  load(RAW+'movers-plan.json?t='+Date.now(),10000,{cache:'no-store'}).then(j=>j&&open_(j,b64(key))).then(x=>{if(x&&/^data:image\/jpeg/.test(x.plan))document.querySelectorAll('[data-plan]').forEach(i=>i.src=x.plan)}).catch(()=>{})}
+async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;mkey=D.moversKey;renderAll();synced=startSync();openMovers(D.moversKey).catch(()=>{$('mv-lead').textContent='This page could not load. Check your connection and reload.'});loadNotes()}
+async function loadNotes(){
   const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;
   try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length){$('add-n').textContent=a.length;box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}}catch(e){}}
 let edLoading=false;
@@ -404,7 +410,7 @@ $('gate').addEventListener('submit',async e=>{e.preventDefault();$('g-msg').text
 $('lock').addEventListener('click',()=>{store.del('move-key');location.hash='';location.reload()});
 const copy=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent=t}};
 $('copylink').addEventListener('click',()=>copy(location.origin+location.pathname+'#m='+mkey,$('cl-msg'),'Copied. Paste it in a text or email.'));
-(async()=>{const k=store.get('move-key');if(k){try{await openOwner(b64(k))}catch(e){D=null;if(e.name==='OperationError')store.del('move-key')}}await route()})();
+(async()=>{const k=store.get('move-key');if(k){try{await openOwner(b64(k))}catch(e){D=null;if(e.name==='OperationError')store.del('move-key');else $('g-msg').textContent='Your pages could not load. Check your connection, then reload.'}}await route()})();
 setInterval(()=>{if(D&&ymd(new Date())!==homeDay)renderHome()},60000);
 }
 </script>
