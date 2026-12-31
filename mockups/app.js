@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], app=$('#app')
 const byKey=k=>rooms.find(r=>r.key===k), esc=t=>String(t).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 3.6 12a5.65 5.65 0 0 1 8.4-7.55A5.65 5.65 0 0 1 20.4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'
-let prefs={picks:{},saved:[],angle:'Both angles'}, filter='All', query='', group='all', live, frames=[], route, room, index, openKey, activePin, hideTimer
+let prefs={bare:false,picks:{},saved:[],angle:'Both angles'}, filter='All', query='', group='all', live, frames=[], route, room, index, openKey, activePin, hideTimer
 for(const r of rooms){
  const view=purchasedView(r)
  if(view)prefs.picks[r.key]=r.views.indexOf(view)
@@ -10,7 +10,7 @@ for(const r of rooms){
 let lastRoom='living',tablesOnly=false
 const assetQuery=document.currentScript?.src.match(/[?]v=[a-f0-9]+$/)?.[0]||''
 const pickName=r=>r.key==='living'?'coffee-table':'view-'+r.key
-const choiceName=v=>({water:'waterfall',cora:'corallo',vista:'vista',roxton:'roxton',lakiq:'lakiq'})[v.id]||(v.finish?v.id:v.pairs?'shelf':v.img.replace('$',''))+'-'+v.id
+const choiceName=v=>({water:'waterfall',cora:'corallo',vista:'vista',roxton:'roxton',lakiq:'lakiq',gotham:'gotham'})[v.id]||(v.finish?v.id:v.pairs?'shelf':v.img.replace('$',''))+'-'+v.id
 function tell(slot,option){
  if(parent!==window)parent.postMessage({type:'mockup-choose',slot,option},'*')
 }
@@ -70,7 +70,7 @@ function img(name,alt,lazy=false){
 function art(v,r){
  if(v.img==='$depth'){
   const source=pairFor(r,v.id).angles.Hallway
-  return '<div class="shelfDepth">'+img(source.img,v.label)+depthGuide(v.id)+'</div>'
+  return '<div class="shelfDepth">'+img(v.bareWall?source.bareImage:source.img,v.label)+depthGuide(v.id)+'</div>'
  }
  return v.img.startsWith('$')?diagram(v.img,v.id):img(v.img,r.name+' · '+v.label+' · '+v.kind)
 }
@@ -85,9 +85,16 @@ function cameraMode(v){
  if(v.pairs?.[prefs.angle]||v.angles[prefs.angle])return prefs.angle
  return v.pairs?'Both angles':Object.keys(v.angles)[0]
 }
+// The clear-wall comparison keeps each camera and removes only the artwork pin.
+function wallVersion(frame){
+ if(!prefs.bare||!frame?.bareImage)return frame
+ return {...frame,bareWall:true,originalImage:frame.img,img:frame.bareImage,
+  label:frame.bareLabel||frame.label,note:frame.bareNote||frame.note,
+  pins:frame.pins.filter(([id])=>id!=='prints')}
+}
 function frameSet(v,mode){
  if(!v.angles)return [v]
- return (v.pairs?.[mode]||[mode]).map(key=>v.angles[key])
+ return (v.pairs?.[mode]||[mode]).map(key=>wallVersion(v.angles[key]))
 }
 function modes(v){
  if(!v.angles)return []
@@ -96,7 +103,7 @@ function modes(v){
  return [...(v.pairs?['Both angles']:[]),...(v.pairs?.['Both angles']||[]),...extras.map(([name])=>name),...(v.finish?['Compare all']:[]),...Object.keys(v.angles).filter(k=>!grouped.has(k)&&!v.pairs?.['Both angles'].includes(k))]
 }
 function frameHtml(a,i,v){
- const label=Object.keys(v.angles||{}).find(k=>v.angles[k]===a)||a.label
+ const label=Object.keys(v.angles||{}).find(k=>v.angles[k]===a||(a.bareWall&&v.angles[k].img===a.originalImage))||a.label
  const tag=frames.length===2?'<span class="camera">'+esc(label)+'</span>':''
  const zoom=frames.length===2?'<button class="magnify" data-zoom="'+i+'" aria-label="Enlarge '+esc(label)+'"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M2 12V18H8M12 18H18V12"/></svg></button>':''
  return '<div class="visual">'+art(a,room)+tag+zoom+'<div class="dots">'+a.pins.map((pinData,j)=>pin(pinData,j,i)).join('')+'</div></div>'
@@ -138,13 +145,16 @@ function renderRoom(){
  if(!isMap)lastRoom=room.key
  $('#n-rooms').setAttribute('href','#'+lastRoom)
  $('#n-decide').setAttribute('href',decidingItem(v.id)?'#deciding/'+v.id:'#deciding')
+ const wallToggle=frames.some(a=>a.bareImage)?'<div class="wallSwitch" role="group" aria-label="Wall opposite the skateboards">'+
+  '<button data-wall="prints" aria-pressed="'+!prefs.bare+'">Four prints</button>'+
+  '<button data-wall="bare" aria-pressed="'+prefs.bare+'">Bare wall</button></div>':''
  const views=v.angles?'<div class="angles cameras">'+modes(v).map(name=>'<button data-angle="'+name+'" aria-pressed="'+(mode===name)+'">'+name+'</button>').join('')+'</div>':''
  const extra=room.items.filter(id=>!room.views.some(v=>v.id===id))
  const more=extra.filter(id=>!alternative(id)),otherItems=extra.filter(alternative)
  const type=comparing?'comparison':frames.length===2?'pair':live.img==='$depth'?'projection':live.img.startsWith('$')||['plan','rod','bins','preston','officeplan'].includes(live.img)?'drawing':v.angles?'wide':''
  const media='<div class="stage '+type+'">'+frames.map((a,i)=>comparing?comparisonFrame(a,i):frameHtml(a,i,v)).join('')+'<div id="bubble" hidden></div></div>'
  const dimensions=live.id==='lakiq'?'<details class="dims"><summary>Dimensions</summary>'+img('lakiqClosed','Closed dimensions',true)+img('lakiqLift','Raised dimensions',true)+'</details>':''
- let pick=p?'<div class="picked"><div class="row"><div>'+meta(p)+'<h3>'+p.name+'</h3></div>'+save(live.id)+'</div><div class="dim">'+p.dim+'</div><details><summary>Details</summary><p>'+p.desc+'</p></details>'+dimensions+'<div class="row">'+shop(live.id,'View at '+p.brand)+'</div></div>':''
+ let pick=p?'<div class="picked"><div class="row"><div>'+meta(p)+'<h3>'+p.name+'</h3></div>'+save(live.id)+'</div><div class="dim">'+p.dim+'</div><details><summary>Details</summary><p>'+p.desc+'</p></details>'+dimensions+'<div class="row">'+shop(live.id,p.retailer?'View at '+p.retailer:'View at '+p.brand)+'</div></div>':''
  const choices=room.views.map((v,i)=>({v,i})),current=choices.filter(({v})=>!alternative(v.id)),earlier=choices.filter(({v})=>alternative(v.id))
  const cards=items=>items.map(({v,i})=>option(v,i)).join('')
  const options=room.views.length>1?'<div class="options">'+cards(current)+'</div>'+(earlier.length?'<details class="otherChoices" '+(alternative(v.id)?'open':'')+'><summary>Compare alternatives</summary><div class="options">'+cards(earlier)+'</div></details>':''):''
@@ -153,7 +163,7 @@ function renderRoom(){
  const references=otherItems.length?'<details class="otherChoices"><summary>Other alternatives</summary><div class="more">'+otherItems.map(id=>row(id,room,false)).join('')+'</div></details>':''
  const tab=room.name, note=comparing?'Select a name to open both views. Sizes are width × depth × height.':live.note
  app.innerHTML='<div class="topline">'+title(tab,'')+selectRoom()+'</div>'+
- '<div class="layout"><section class="workspace">'+views+media+
+ '<div class="layout"><section class="workspace">'+views+wallToggle+media+
  '<div class="tools"><span>'+live.kind+'</span><span class="toolset"><button data-dots aria-pressed="true">Hide dots</button>'+(frames.length===1?'<button data-zoom="0">Enlarge</button>':'')+'</span></div>'+
  '<div class="context">'+(note?'<p>'+note+'</p>':'')+(v.finish?'<details class="scale"><summary>Compare dimensions</summary>'+diagram('$windowSizes',v.id)+'</details>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
  '<aside><div class="row"><h2>'+room.section+'</h2>'+(room.key==='living'?'<a class="subtle" href="#deciding/tables">Compare tables</a>':purchasedView(room)?'<a class="subtle" href="#items/bought">Bought</a>':'')+'</div>'+side+'</aside></div>'+list+references+
@@ -191,6 +201,7 @@ function preview(id,r){
    return [mode,'<div class="inroom">'+pics+'</div>']
   })
   const depthLink=match.angles.Depth?'<a class="subtle" href="#entry/'+match.id+'/depth">See shelf depth from the door ↗</a>':''
+  if(id==='prints')return '<a class="subtle" href="#entry/s42/prints">Compare with a bare wall ↗</a>'+views.find(([name])=>name==='Picture wall')[1]
   const deckLink=id==='decks'?'<a class="subtle" href="#entry/s42/decks">See deck spacing ↗</a>':''
   return (deckLink||depthLink)+views.map(([mode,pics])=>mode==='Both angles'?pics:'<details class="alternate"><summary>'+esc(mode)+'</summary>'+pics+'</details>').join('')
  }
@@ -217,7 +228,7 @@ function row(id,r,showPreview){
  const p=products[id],v=findView(r,p.shownWith||id),vid=r.views.findIndex(o=>Object.values(o.angles||{o}).includes(v))
  return '<div class="record"><div class="row"><div><strong>'+p.name+'</strong>'+meta(p)+(bought(id)?'<small>'+p.dim+'</small>':'')+'</div><div class="actions">'+shop(id)+save(id)+'</div></div>'+
  '<details data-detail="'+id+'" '+(openKey===id?'open':'')+'><summary>Details</summary>'+(showPreview||custom[id]?preview(id,r):'')+
- (bought(id)?'':'<div class="dim">'+p.dim+'</div>')+'<p>'+p.desc+'</p><div class="row">'+(vid>=0?'<button class="textbtn" data-see="'+r.key+':'+vid+':'+v.img+'">See in '+r.name.toLowerCase()+'</button>':'<a href="#'+r.key+'">Open '+r.name.toLowerCase()+'</a>') +shop(id,bought(id)?'View product':'Shop')+'</div></details></div>'
+ (bought(id)?'':'<div class="dim">'+p.dim+'</div>')+'<p>'+p.desc+'</p><div class="row">'+(id==='prints'?'<a class="textbtn" href="#entry/s42/prints">See picture wall</a>':vid>=0?'<button class="textbtn" data-see="'+r.key+':'+vid+':'+v.img+'">See in '+r.name.toLowerCase()+'</button>':'<a href="#'+r.key+'">Open '+r.name.toLowerCase()+'</a>') +shop(id,bought(id)?'View product':'Shop')+'</div></details></div>'
 }
 function buildList(){
  const deciding=route==='deciding',purchases=filter==='Bought'
@@ -264,7 +275,8 @@ function results(){
 }
 function routeTo(){
  hidePin()
- let [key,item,view]=location.hash.slice(1).split('/')
+ let [key,item,view,wall]=location.hash.slice(1).split('/')
+ if(key==='entry')prefs.bare=wall==='bare'||view==='bare'
  if(!byKey(key)&&!['items','deciding'].includes(key))key='living'
  // Keep bookmarked previews available when their status changes.
  if(key==='deciding'&&Object.hasOwn(products,item)&&!decidingItem(item))key='items'
@@ -282,6 +294,9 @@ function routeTo(){
  }else if(room&&item){
    const pos=room.views.findIndex(v=>v.id===item)
    if(pos>=0&&room.views[prefs.picks[key]]?.id!==item)prefs.picks[key]=pos
+   if(view==='drawer'&&room.views[pos]?.angles?.['Drawer open'])prefs.angle='Drawer open'
+   if(view==='prints'&&room.views[pos]?.pairs?.['Picture wall'])prefs.angle='Picture wall'
+   if(view==='hallway'&&room.views[pos]?.angles?.Hallway)prefs.angle='Hallway'
    if(view==='depth'&&room.views[pos]?.angles?.Depth)prefs.angle='Depth'
    if(view==='decks'&&room.views[pos]?.angles?.['Deck wall'])prefs.angle='Deck wall'
  }
@@ -304,7 +319,10 @@ function updateRoomLink(item){
  if(typeof history==='undefined')return
  const slug=room.views.filter(v=>v.id===item).length>1?'':'/'+item
  const angles=room.key==='entry'&&pairFor(room,item)?.angles
- const view=angles?.[prefs.angle]?({'Depth':'/depth','Deck wall':'/decks'}[prefs.angle]||''):''
+ const mode=prefs.angle
+ const section=mode==='Drawer open'&&pairFor(room,item)?.angles[mode]?'/drawer':angles&&({'Depth':'/depth','Deck wall':'/decks','Picture wall':'/prints','Hallway':'/hallway'}[mode]||'')
+ const showBare=angles?.Hallway?.bareImage&&prefs.bare&&['Both angles','Hallway','Depth','Picture wall'].includes(mode)
+ const view=(section||'')+(showBare?'/bare':'')
  try{history.replaceState(null,'','#'+room.key+slug+view)}catch{}
 }
 function rerender(focus){
@@ -337,9 +355,14 @@ document.addEventListener('click',e=>{
   if(v.pairs&&!modes(v).includes(prefs.angle))prefs.angle='Both angles'
   pick(room.key,n);updateRoomLink(v.id);rerender('[data-choice="'+n+'"]')
   $('#announce').textContent=v.label+' · '+live.kind
+ }else if('wall' in d){
+  prefs.bare=d.wall==='bare'
+  updateRoomLink(room.views[index].id)
+  rerender('[data-wall="'+d.wall+'"]')
+  $('#announce').textContent=prefs.bare?'Bare wall opposite the decks':'Four prints opposite the decks'
  }else if('angle' in d){
   prefs.angle=d.angle
-  if(room.key==='primary'||room.key==='entry')updateRoomLink(d.angle==='Compare all'?'compare':room.views[index].id)
+  if(room.key==='primary'||room.key==='entry'||room.views[index]?.angles?.['Drawer open'])updateRoomLink(d.angle==='Compare all'?'compare':room.views[index].id)
   rerender('[data-angle="'+d.angle+'"]')
  }
  else if('dots' in d){const hide=b.getAttribute('aria-pressed')==='true';all('.dots').forEach(el=>el.hidden=hide);b.textContent=hide?'Show dots':'Hide dots';b.setAttribute('aria-pressed',!hide)}

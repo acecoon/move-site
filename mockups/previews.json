@@ -262,5 +262,27 @@
     "image": "mockups/media/study-gear.webp",
     "details": "mockups/index.html#deciding/gear",
     "shop": ""
+  },
+  {
+    "id": "gotham",
+    "title": "Gotham 130",
+    "brand": "Tonelli Design",
+    "room": "Living room",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/gothamA.webp",
+    "details": "mockups/index.html#deciding/gotham",
+    "shop": "https://www.umodern.com/i/tonelli-gotham-coffee-table-coffee-tables-rectangular-top-square-top-glass-65172.php",
+    "roomLink": "mockups/index.html#living/gotham",
+    "angles": [
+      {
+        "label": "Balcony",
+        "image": "mockups/media/gothamA.webp"
+      },
+      {
+        "label": "Kitchen",
+        "image": "mockups/media/gothamB.webp"
+      }
+    ],
+    "thumbnailSource": "mockups/media/gothamB.webp"
   }
 ]

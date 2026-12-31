@@ -40,6 +40,24 @@ function diagram(type,id){
   b+=line(82,378,718,378,'#69716a',9)+txt(400,440,'58″ deep  /  keep the door clear',23)
   return svg(800,498,b,'Balcony floor, dimensions taken from the plan')
  }
+ if(type==='$drawer'){
+  // The retailer rounds to half inches. Scale the drawer using Tonelli's metric drawing.
+  const [length,depth,travel]=products[id].drawerCm.map(cm=>cm/2.54)
+  const origin=334,top=375-length*2,end=origin+depth*4,open=end+travel*4,h=length*4
+  const gap=Math.round((560-open)/4),green='#14532d',ink='#262927'
+  let b=box(97,42,444,490,'#e8e5df')+box(104,55,166,476,'#c7c4bd',6)+box(256,55,154,164,'#c7c4bd',6)
+  b+=txt(400,29,'Gotham 130   /   Drawer open',24)+txt(330,143,'Chaise',24)+txt(186,370,'119″ sofa',23)
+  b+=box(560,139,68,320,'#333532',2)+'<text transform="translate(603 345) rotate(-90)" font-family="Arial" font-size="21" fill="white">TV unit</text>'
+  b+=line(52,531,740,531,'#535751',3)+txt(415,574,'Balcony wall',24)
+  b+=box(origin,top,end-origin,h,ink,2)+box(origin+5,top+5,end-origin-10,h-10,'#505450',1)
+  b+=box(end,top+3,open-end,h-6,'#bed5c6',1,green)+box(open-6,top,6,h,m,1,green)
+  b+='<text transform="translate(477 377) rotate(-90)" text-anchor="middle" font-family="Arial" font-size="20" fill="'+green+'">17.7″ drawer</text>'
+  b+=line(270,403,origin,403,ink,2)+txt(302,393,'16″',21)
+  b+=line(open,403,560,403,green,2)+txt((open+560)/2,393,'≈'+gap+'″',21,green)
+  b+=txt(400,616,'TV side   ·   ≈31″ closed   /   ≈'+gap+'″ open',25,green)
+  return svg(800,648,b,'Estimated clearance to the TV unit with the drawer open is about '+gap+' inches.')
+ }
+
  if(type==='$size'){
   // Reconstructed from the 119-inch sectional on the furniture plan.
   const [length,depth]=products[id].dim.replace('″','').split(' × ').map(Number)
@@ -50,7 +68,7 @@ function diagram(type,id){
   b+=txt(330,143,'Chaise',24)+txt(187,368,'119″ sofa',23)
   b+=box(560,139,68,320,'#333532',2)+'<text transform="translate(603 345) rotate(-90)" font-family="Arial" font-size="21" fill="#fff">TV unit</text>'
   b+=box(x+3,y+4,w,h,'#c4c2be')+box(x,y,w,h,id==='water'?m:'#2c302f',2)
-  if(id!=='water')b+=box(x+8,y+8,w-16,h-16,id==='roxton'?'#999d9d':id==='lakiq'?'#39393b':'#c2cbcb',1)
+  if(id!=='water')b+=box(x+8,y+8,w-16,h-16,id==='roxton'?'#999d9d':id==='gotham'?'#505450':id==='lakiq'?'#39393b':'#c2cbcb',1)
   if(id==='roxton')for(let i=1;i<3;i++)b+=line(x+8,y+h*i/3,x+w-8,y+h*i/3,'#575858',2)
   b+=line(680,219,680,531)+line(667,219,693,219)+line(667,531,693,531)+box(641,350,82,48,'#f5f4f1')+txt(682,383,'≈78″',24)
   b+=line(430,219,430,y,accent,3)+line(430,y+h,430,531,accent,3)
