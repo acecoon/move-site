@@ -274,6 +274,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <p class="sum" id="c-total"></p><p class="sub" id="c-sub"></p>
 <div id="c-cats"></div>
 <h2 class="big">Not paid yet</h2><div class="list" id="c-exp"></div>
+<div id="c-back-w" hidden><h2 class="big">Coming back to you</h2><div class="list" id="c-back"></div></div>
 <details class="fold"><summary>Everything paid</summary><div class="list" id="c-items"></div></details>
 </section>
 
@@ -485,7 +486,7 @@ function renderCosts(){
   $('c-cats').innerHTML=cats.map(c=>`<div style="margin:0 0 14px"><div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(c.label)}</span><span>${money(c.n)}</span></div><div class="bar"><i style="width:${Math.round(100*c.n/mx)}%"></i></div></div>`).join('');
   const row=(n,s,v)=>`<div class="item"><div class="top"><span class="nm">${esc(n)}</span>${v?`<b>${esc(v)}</b>`:''}</div>${s?`<span class="sm2">${esc(s)}</span>`:''}</div>`;
   $('c-items').innerHTML=C.items.map(i=>row(i.item,[i.cat,i.paid?'paid '+shortDate(i.paid):'',i.ref?'refundable':''].filter(Boolean).join(', '),money(i.amount))).join('');
-  $('c-exp').innerHTML=(D.expected||[]).map(e=>/^[$\d]/.test(e.amount)&&e.amount.length<16?row(e.what,e.when,e.amount):row(e.what,[e.amount,e.when].filter(Boolean).join('. '))).join('');
+  {const back=/^coming back to you:\s*/i,E=D.expected||[],ex=e=>/^[$\d]/.test(e.amount)&&e.amount.length<16?row(e.what,e.when,e.amount):row(e.what,[e.amount,e.when].filter(Boolean).join('. '));$('c-exp').innerHTML=E.filter(e=>!back.test(e.what)).map(ex).join('');const B=E.filter(e=>back.test(e.what));$('c-back-w').hidden=!B.length;$('c-back').innerHTML=B.map(e=>ex({...e,what:e.what.replace(back,'').replace(/^./,c=>c.toUpperCase()),amount:e.amount.replace(/\s*back$/,'')})).join('')}
 }
 // deliveries: a small file of its own, fetched again each time the page is opened, so it stays current without a rebuild
 const STEPS={order:['Yet to purchase','Order placed','On its way','Out for delivery','Delivered'],closet:['Design','Agreement signed','Being made','Install booked','Installed']};
@@ -551,7 +552,7 @@ function nySvg(L,edit){const b=M.ny.box,rank={rug:0},z=i=>(i.k==='rug'?0:i.go===
   return`<svg viewBox="${b.join(' ')}" font-family="Jost,sans-serif" role="${edit?'group':'img'}" aria-label="New York apartment plan">${M.ny.walls}${shapes}</svg>`}
 const nyKey=L=>`<p class="nykey"><span><i style="background:#c2410c"></i>Storage</span><span><i style="background:#7cc796"></i>Austin</span>${L.some(i=>i.go==='ask')?'<span><i style="background:#1f4fa8"></i>Not decided</span>':''}<span><i class="x"></i>Not coming, leave it</span></p>`;
 const nyNames=L=>`<ul class="nynames">${L.filter(i=>i.tag&&i.x!=null).sort((a,b)=>(a.go==='ask')-(b.go==='ask')).map(i=>`<li><i class="${i.go}">${i.tag}</i>${esc(i.name)}</li>`).join('')}</ul>${[['austin','Everything going to Austin']].map(([g,t])=>{const a=L.filter(i=>i.go===g&&i.x!=null);return a.length?`<details class="fold"><summary>${t} (${a.length})</summary><p class="body" style="padding:0 0 8px">${a.map(i=>esc(i.name)).join('<br>')}</p></details>`:''}).join('')}`;
-const nyPic=i=>`<div class="pic"><div class="im">${i.img?`<img src="${i.img}" alt="${esc(i.name)}" loading="lazy">`:'No photo yet'}${i.tag?`<i class="${i.go}">${i.tag}</i>`:''}</div><b>${esc(i.name)}</b>${nyText(i)?`<span>${esc(nyText(i))}</span>`:''}</div>`;
+const nyPic=i=>`<div class="pic"><div class="im">${i.img?`<img src="${i.img}" alt="${esc(i.name)}">`:'No photo yet'}${i.tag?`<i class="${i.go}">${i.tag}</i>`:''}</div><b>${esc(i.name)}</b>${nyText(i)?`<span>${esc(nyText(i))}</span>`:''}</div>`;
 const goBtns=i=>`<div class="go" role="group" aria-label="Where ${esc(i.name)} goes">${Object.entries(GO).map(([k,v])=>`<button type="button" data-go="${k}" data-for="${i.id}" aria-pressed="${i.go===k}">${v}</button>`).join('')}</div>`;
 function renderNy(){if(!M)return;const L=nyItems(),stor=L.filter(i=>i.go==='storage'),ask=L.filter(i=>i.go==='ask'),html=(s,h)=>{const e=$(s);if(e&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}};
   // movers: view only
