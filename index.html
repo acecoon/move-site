@@ -184,6 +184,8 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 @media(max-width:480px){.q .go{flex-wrap:nowrap;gap:6px}.q .go button{padding:0 11px;font-size:14px;white-space:nowrap}}
 #ny-copy{display:inline;width:auto;min-height:0;margin:0}
 .nykey .x{background:linear-gradient(45deg,transparent 45%,#777 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#777 45% 55%,#d0d0d0 55%);background-color:#d0d0d0;border:1px solid #888}
+
+.mny{filter:blur(6px);cursor:pointer;user-select:none;-webkit-user-select:none;display:inline-block;line-height:1.1}.mnyd{margin:0 0 16px}#v-home .mnyd{margin:0}.mnyd summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--mut);text-decoration:underline;font-size:15px}.mnyf label{display:block;margin:0 0 6px}.mnyf div{display:flex;gap:8px;max-width:360px}.mnyf input{flex:1;min-width:0;min-height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.dots{-webkit-text-security:disc}
 </style>
 </head>
 <body>
@@ -203,6 +205,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 
 <section class="view" id="v-home">
 <p class="count" id="count"></p>
+<details class="mnyd"><summary>Show me the money</summary><form class="mnyf"><label for="mny-h">Password</label><div><input id="mny-h" type="text" class="dots" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="btn" type="submit">Enter</button></div><p class="note" role="status"></p></form></details>
 <div id="t-box"><h2 class="big">Today</h2><p class="sub" id="t-date"></p><div class="list" id="t-list"></div></div>
 <h2 class="big">Tomorrow</h2><p class="sub" id="m-date"></p><div class="list" id="m-list"></div>
 <h2 class="big">Next</h2><div class="list dated" id="soon"></div>
@@ -267,7 +270,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 </section>
 
 <section class="view" id="v-costs">
-<h2 class="big">Costs</h2><p class="sub">Paid so far</p>
+<h2 class="big">Costs</h2><details class="mnyd"><summary>Show me the money</summary><form class="mnyf"><label for="mny-c">Password</label><div><input id="mny-c" type="text" class="dots" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="btn" type="submit">Enter</button></div><p class="note" role="status"></p></form></details><p class="mnyh" hidden><button class="btn" type="button">Hide the numbers</button></p><p class="sub">Paid so far</p>
 <p class="sum" id="c-total"></p><p class="sub" id="c-sub"></p>
 <div id="c-cats"></div>
 <h2 class="big">Not paid yet</h2><div class="list" id="c-exp"></div>
@@ -580,7 +583,19 @@ async function derive(blob,pw){const k=await crypto.subtle.importKey('raw',new T
 async function openMovers(key){M=await open_(await get('data/movers.json'),b64(key));mkey=key;renderMovers(M);document.querySelectorAll('[data-plan]').forEach(i=>i.src=M.plan);
   if(!D)load(RAW+'movers-ny.json?t='+Date.now(),10000,{cache:'no-store'}).then(j=>j&&open_(j,b64(key))).then(x=>{if(x&&x.a&&x.p){nyShared=x;renderNy()}}).catch(()=>{});
   load(RAW+'movers-plan.json?t='+Date.now(),10000,{cache:'no-store'}).then(j=>j&&open_(j,b64(key))).then(x=>{if(x&&/^data:image\/jpeg/.test(x.plan))document.querySelectorAll('[data-plan]').forEach(i=>i.src=x.plan)}).catch(()=>{})}
-async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;mkey=D.moversKey;renderAll();synced=startSync();findMockups();openMovers(D.moversKey).catch(()=>{['s-stor','ny-svg'].forEach(i=>$(i).innerHTML='<p class="note">This could not load. Check your connection and reload.</p>');$('mv-lead').textContent='This page could not load. Check your connection and reload.'});loadNotes()}
+// prices are swapped for a blurred stand-in on every page until the costs password is typed. The real text never sits under the blur.
+let mnyOb=null;const mnyReal=new WeakMap(),MNY=/(\$\s?\d[\d,]*(?:\.\d+)?(?:\s?[-–]\s?\$?\d[\d,]*(?:\.\d+)?)?)(?![\d.,]*\s?M\b)/;
+function hideMoney(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];if(root.nodeType===3)l.push(root);while(w.nextNode())l.push(w.currentNode);
+  for(const t of l){const e=t.parentElement;if(!e||!MNY.test(t.data)||e.closest('.mny,script,style,textarea,#v-gate'))continue;const f=document.createDocumentFragment();
+    t.data.split(MNY).forEach((x,i)=>{if(!(i%2))return x&&f.append(x);const s=document.createElement('span');s.className='mny';s.title='Hidden. Open Costs to show it.';s.setAttribute('aria-label','hidden amount');s.setAttribute('role','img');s.textContent='$0,000';mnyReal.set(s,x);f.append(s)});t.replaceWith(f)}}
+function watchMoney(){const open=store.get('move-costs')===D.costsPassword;document.querySelectorAll('.mnyd').forEach(x=>{x.hidden=open;if(open)x.open=false});document.querySelectorAll('.mnyh').forEach(x=>x.hidden=!open);if(mnyOb)mnyOb.disconnect();mnyOb=null;
+  if(open){document.querySelectorAll('.mny').forEach(s=>{const p=s.parentNode;s.replaceWith(mnyReal.get(s)||'');p.normalize()});return}
+  hideMoney(document.body);mnyOb=new MutationObserver(m=>{for(const r of m){if(r.type==='characterData')hideMoney(r.target);else r.addedNodes.forEach(n=>n.isConnected&&hideMoney(n))}});mnyOb.observe(document.body,{childList:true,subtree:true,characterData:true})}
+// the device stays trusted until "Hide the numbers" or signing out
+document.querySelectorAll('.mnyf').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const i=f.querySelector('input'),ok=i.value.trim().toLowerCase()===D.costsPassword;i.value='';f.querySelector('.note').textContent=ok?'':'That password did not work.';if(ok){store.set('move-costs',D.costsPassword);watchMoney()}}));
+document.querySelectorAll('.mnyh button').forEach(b=>b.addEventListener('click',()=>{store.del('move-costs');watchMoney()}));
+document.addEventListener('click',e=>{if(!e.target.closest('.mny'))return;e.preventDefault();e.stopPropagation();location.hash='costs';setTimeout(()=>{$('mny-c').closest('details').open=true;$('mny-c').focus()},120)},true);
+async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;mkey=D.moversKey;watchMoney();renderAll();synced=startSync();findMockups();openMovers(D.moversKey).catch(()=>{['s-stor','ny-svg'].forEach(i=>$(i).innerHTML='<p class="note">This could not load. Check your connection and reload.</p>');$('mv-lead').textContent='This page could not load. Check your connection and reload.'});loadNotes()}
 async function loadNotes(){
   const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;
   try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length){$('add-n').textContent=a.length;box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}}catch(e){}}
@@ -598,7 +613,7 @@ async function route(){const m=/^m=([\w-]+)$/.exec(location.hash.slice(1));if(m&
 addEventListener('hashchange',route);
 $('mv-edny').addEventListener('click',()=>{if(!D)return;location.hash='storage';setTimeout(()=>scrollTo(0,$('ny-top').getBoundingClientRect().top+scrollY-70),80)});
 $('gate').addEventListener('submit',async e=>{e.preventDefault();$('g-msg').textContent='Opening...';try{const raw=await derive(await get('data/private.json'),$('pw').value.trim().toLowerCase());await openOwner(raw);store.set('move-key',btoa(String.fromCharCode(...raw)));$('pw').value='';$('g-msg').textContent='';location.hash='home';show()}catch(err){D=null;$('g-msg').textContent=err.name==='OperationError'?'That password did not work.':'The page could not load. Check your connection and try again.'}});
-$('lock').addEventListener('click',()=>{store.del('move-key');location.hash='';location.reload()});
+$('lock').addEventListener('click',()=>{store.del('move-key');store.del('move-costs');location.hash='';location.reload()});
 const copy=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent=t}};
 $('copylink').addEventListener('click',()=>copy(location.origin+location.pathname+'#m='+mkey,$('cl-msg'),'Copied. Paste it in a text or email.'));
 (async()=>{const k=store.get('move-key');if(k){try{await openOwner(b64(k))}catch(e){D=null;if(e.name==='OperationError')store.del('move-key');else $('g-msg').textContent='Your pages could not load. Check your connection, then reload.'}}await route()})();
