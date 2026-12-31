@@ -244,7 +244,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <div id="q-list"><p class="note">Loading the questions...</p></div>
 <h2 class="big">Going to storage</h2><p class="sub" id="s-sub"></p>
 <div class="pics" id="s-stor"><p class="note">Loading the pictures...</p></div>
-<h2 class="big">New York plan</h2><p class="sub">Tap a piece, then drag it. Green goes to Austin, orange to storage, and gray is not coming. Blue letters are your questions.<span class="swipe"> Swipe sideways to see the rest.</span></p>
+<h2 class="big" id="ny-top">New York plan</h2><p class="sub">Tap a piece, then drag it. Green goes to Austin, orange to storage, and gray is not coming. Blue letters are your questions.<span class="swipe"> Swipe sideways to see the rest.</span></p>
 <div class="plan ny" id="ny-svg"><p class="note">Loading the plan...</p></div>
 <div id="ny-panel" class="nypanel"></div>
 <div id="ny-key"></div>
@@ -281,12 +281,13 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 </section>
 
 <section class="view" id="v-movers">
-<div id="mv-own" class="panel" hidden><p style="margin:0 0 10px">This is what the movers see. They can't see costs or your other pages.</p><button class="btn sm" id="copylink">Copy the movers link</button> <span class="note" id="cl-msg"></span></div>
+<div id="mv-own" class="panel" hidden><p style="margin:0 0 10px">This is what the movers see, so the maps here don't move. Use <b>Edit this map</b> above each one. Movers don't see those buttons, your costs or your other pages.</p><button class="btn sm" id="copylink">Copy the movers link</button> <span class="note" id="cl-msg"></span></div>
 <h2 class="sec" id="mv-h">Move details</h2>
 <p class="lead" id="mv-lead"></p>
 <div class="grid2" id="mv-addr"></div>
 <h2 class="sec">New York: what goes to storage</h2>
 <p class="lead">Orange goes to the storage unit. Green goes to the Austin apartment. Gray with an X stays behind. Spots are approximate.<span class="swipe"> Swipe sideways to see the rest.</span></p>
+<p class="own" hidden><button type="button" class="btn sm" id="mv-edny">Edit this map</button></p>
 <div class="plan ny" id="mv-ny"><p class="note">Loading the plan...</p></div>
 <div id="mv-nykey"></div>
 <h2 class="sec">For the storage unit</h2>
@@ -297,6 +298,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <div id="mv-ask-w"><h2 class="sec">Ask Abby before loading</h2><div class="pics" id="mv-ask"></div></div>
 <div class="grid2" id="mv-lists" style="margin-top:18px"></div>
 <h2 class="sec">Austin: where everything goes</h2>
+<p class="own" hidden><a class="btn sm" id="mv-edau" href="#layout">Edit this map</a> <span class="note">Then press Send to movers there to update this picture.</span></p>
 <img class="plan" data-plan alt="Floor plan with the furniture placed">
 </section>
 
@@ -556,13 +558,14 @@ const VIEWS=['home','layout','mockups','furniture','amazon','storage','costs','m
 function show(){const h=location.hash.slice(1);let v=D?(VIEWS.includes(h)?h:'home'):(M&&h!=='login'?'movers':'gate');
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  $('nav').hidden=!D;document.body.classList.toggle('lay',v==='layout'||v==='mockups');if(v==='mockups'&&hasMk&&!mk.src)mk.src='mockups/index.html';$('mv-own').hidden=!D;$('tologin').hidden=!!D||v==='gate';
+  $('nav').hidden=!D;document.body.classList.toggle('lay',v==='layout'||v==='mockups');if(v==='mockups'&&hasMk&&!mk.src)mk.src='mockups/index.html';$('mv-own').hidden=!D;document.querySelectorAll('.own').forEach(x=>x.hidden=!D);$('tologin').hidden=!!D||v==='gate';
   $('ttl').textContent=D?'Move hub':M?'Moving information':'Move';$('who').textContent=D||M?'New York to Austin':'';
   if(D&&v==='amazon')loadAz();
   if(D&&v==='layout'&&!$('ed-f').srcdoc&&!edLoading){edLoading=true;loadEditor().catch(()=>status('The floor plan could not load. Check your connection and reload.')).finally(()=>edLoading=false)}}
 async function route(){const m=/^m=([\w-]+)$/.exec(location.hash.slice(1));if(m&&m[1]!==mkey){try{await openMovers(m[1])}catch(e){$('g-msg').textContent='That link did not work. Check that the whole link was copied.'}}
   if(m&&D){show();document.querySelector('nav a[href="#movers"]').click();return}show();scrollTo(0,0)}
 addEventListener('hashchange',route);
+$('mv-edny').addEventListener('click',()=>{if(!D)return;location.hash='storage';setTimeout(()=>scrollTo(0,$('ny-top').getBoundingClientRect().top+scrollY-70),80)});
 $('gate').addEventListener('submit',async e=>{e.preventDefault();$('g-msg').textContent='Opening...';try{const raw=await derive(await get('data/private.json'),$('pw').value.trim().toLowerCase());await openOwner(raw);store.set('move-key',btoa(String.fromCharCode(...raw)));$('pw').value='';$('g-msg').textContent='';location.hash='home';show()}catch(err){D=null;$('g-msg').textContent=err.name==='OperationError'?'That password did not work.':'The page could not load. Check your connection and try again.'}});
 $('lock').addEventListener('click',()=>{store.del('move-key');location.hash='';location.reload()});
 const copy=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent=t}};
