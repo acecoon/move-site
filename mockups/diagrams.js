@@ -63,6 +63,25 @@ function diagram(type,id){
   b+=box(228,252,344,10,'#202221')+box(231,262,6,154,'#202221')+box(563,262,6,154,'#202221')+dim(400,208,344,'86″')
   return svg(800,480,b,'Console width on the wall across from the island')
  }
+ if(type==='$deckWall'){
+  // Illustrative deck sizes, not a measurement of the usable plaster.
+  const rows=[['#171717','#39483d','#97bfe8','#ed9f3d','#efcd2e','#31591d','#388450','#f6f6f2','#252525','#dfdeda','#474747'],
+   ['#455160','#102b36','#bd1f30','#af695f','#483837','#60923f','#f1efea','#a5c7cc','#242524','#eeeae7']]
+  const unit=6,deck=8.25*unit,len=32*unit,gap=unit,span=11*deck+10*gap,ht=2*len+2*unit
+  const left=46,top=80,right=left+span,edge='#595b56'
+  let b=dim(left+span/2,40,span,'100¾″')
+  rows.forEach((row,j)=>row.forEach((color,i)=>{
+   const x=left+i*(deck+gap),y=top+j*(len+unit*2)
+   b+=box(x+2,y+3,deck,len,'#dedbd5',deck/2)+box(x,y,deck,len,color,deck/2,'#aaa69f')
+   for(let d of [30,42,len-42,len-30])for(let u of [-7,7]){
+    b+='<circle cx="'+(x+deck/2+u)+'" cy="'+(y+d)+'" r="1.4" fill="#a59f94"/>'
+   }
+  }))
+  b+=line(692,top,692,top+ht,edge)+line(684,top,700,top,edge)+line(684,top+ht,700,top+ht,edge)
+  b+=box(658,top+ht/2-20,68,40,'#f5f4f1')+txt(692,top+ht/2+9,'66″',25)
+  b+=txt(370,536,'11 above  ·  10 below',29,'#1f2621')+txt(370,580,'Assumes 8¼ × 32″ decks, 1″ apart, 2″ between rows',24)
+  return svg(740,616,b,'Approximate layout of 21 vertical decks. The lower right spot stays open.')
+ }
  if(type==='$shelf'){
   let w=+id.slice(1),x=330-w*5,b=dim(330,34,w*10,w+'″')
   for(let y of [102,275])b+=box(x,y+5,w*10,10,'#dededb')+box(x,y,w*10,6,m,1,'#8a8b87')

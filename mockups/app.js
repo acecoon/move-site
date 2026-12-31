@@ -191,7 +191,8 @@ function preview(id,r){
    return [mode,'<div class="inroom">'+pics+'</div>']
   })
   const depthLink=match.angles.Depth?'<a class="subtle" href="#entry/'+match.id+'/depth">See shelf depth from the door ↗</a>':''
-  return depthLink+views.map(([mode,pics])=>mode==='Both angles'?pics:'<details class="alternate"><summary>'+esc(mode)+'</summary>'+pics+'</details>').join('')
+  const deckLink=id==='decks'?'<a class="subtle" href="#entry/s42/decks">See deck spacing ↗</a>':''
+  return (deckLink||depthLink)+views.map(([mode,pics])=>mode==='Both angles'?pics:'<details class="alternate"><summary>'+esc(mode)+'</summary>'+pics+'</details>').join('')
  }
  const v=findView(r,id),src=custom[id]||v?.img,p=products[id]
  if(!src)return ''
@@ -282,6 +283,7 @@ function routeTo(){
    const pos=room.views.findIndex(v=>v.id===item)
    if(pos>=0&&room.views[prefs.picks[key]]?.id!==item)prefs.picks[key]=pos
    if(view==='depth'&&room.views[pos]?.angles?.Depth)prefs.angle='Depth'
+   if(view==='decks'&&room.views[pos]?.angles?.['Deck wall'])prefs.angle='Deck wall'
  }
  if(room)renderRoom()
  else{
@@ -301,7 +303,8 @@ function updateRoomLink(item){
  // Keep shared item links current without adding history entries for each switch.
  if(typeof history==='undefined')return
  const slug=room.views.filter(v=>v.id===item).length>1?'':'/'+item
- const view=room.key==='entry'&&prefs.angle==='Depth'&&pairFor(room,item)?.angles.Depth?'/depth':''
+ const angles=room.key==='entry'&&pairFor(room,item)?.angles
+ const view=angles?.[prefs.angle]?({'Depth':'/depth','Deck wall':'/decks'}[prefs.angle]||''):''
  try{history.replaceState(null,'','#'+room.key+slug+view)}catch{}
 }
 function rerender(focus){

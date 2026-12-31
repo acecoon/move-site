@@ -3,7 +3,7 @@
 // The dimension bars below the perspective use one scale for all three depths.
 const shelfEnds={
  s36:[[116,58,155,54],[116,278,159,281]],
- s42:[[104,52,146,48],[106,278,159,281]],
+ s42:[[96,52,139,50],[99,271,151,275]],
  s48:[[83,57,119,50],[68,278,115,282]]
 }
 function depthGuide(id){
@@ -11,7 +11,7 @@ function depthGuide(id){
  const items=[
   {name:'Upper shelf',size:8,edge:upper},
   {name:'Bag shelf',size:10,edge:lower},
-  {name:'Upright rack',size:17/2.54,edge:[123,348,154,351]}
+  {name:'Upright rack',size:17/2.54,edge:id==='s42'?[118,343,147,345]:[123,348,154,351]}
  ]
  const ink='#1c2220',paper='#f8f7f3',green='#14532d',red='#e10600'
  const type=(x,y,label,size,color=ink,anchor='middle',weight=500)=>
