@@ -55,6 +55,10 @@ function img(name,alt,lazy=false){
  return '<img '+(lazy?'loading="lazy" ':'')+'src="media/'+name+'.webp'+assetQuery+'" alt="'+esc(alt)+'">'
 }
 function art(v,r){
+ if(v.img==='$depth'){
+  const source=pairFor(r,v.id).angles.Hallway
+  return '<div class="shelfDepth">'+img(source.img,v.label)+depthGuide(v.id)+'</div>'
+ }
  return v.img.startsWith('$')?diagram(v.img,v.id):img(v.img,r.name+' · '+v.label+' · '+v.kind)
 }
 function title(name){return '<div class="title"><div><h1>'+name+'</h1></div></div>'}
@@ -123,7 +127,7 @@ function renderRoom(){
  $('#n-decide').setAttribute('href',p?.status==='Considering'?'#deciding/'+v.id:'#deciding')
  const views=v.angles?'<div class="angles cameras">'+modes(v).map(name=>'<button data-angle="'+name+'" aria-pressed="'+(mode===name)+'">'+name+'</button>').join('')+'</div>':''
  const more=room.items.filter(id=>!room.views.some(v=>v.id===id))
- const type=comparing?'comparison':frames.length===2?'pair':live.img.startsWith('$')||['plan','rod','bins','preston','officeplan'].includes(live.img)?'drawing':v.angles?'wide':''
+ const type=comparing?'comparison':frames.length===2?'pair':live.img==='$depth'?'projection':live.img.startsWith('$')||['plan','rod','bins','preston','officeplan'].includes(live.img)?'drawing':v.angles?'wide':''
  const media='<div class="stage '+type+'">'+frames.map((a,i)=>comparing?comparisonFrame(a,i):frameHtml(a,i,v)).join('')+'<div id="bubble" hidden></div></div>'
  const dimensions=live.id==='lakiq'?'<details class="dims"><summary>Dimensions</summary>'+img('lakiqClosed','Closed dimensions',true)+img('lakiqLift','Raised dimensions',true)+'</details>':''
  let pick=p?'<div class="picked"><div class="row"><div>'+meta(p)+'<h3>'+p.name+'</h3></div>'+save(live.id)+'</div><div class="dim">'+p.dim+'</div><details><summary>Details</summary><p>'+p.desc+'</p></details>'+dimensions+'<div class="row">'+shop(live.id,'View at '+p.brand)+'</div></div>':''
@@ -168,7 +172,8 @@ function preview(id,r){
    const pics=views.map(({label,frame})=>'<figure>'+img(frame.img,frame.label,true)+'<figcaption>'+esc(label)+' · '+esc(frame.kind)+'</figcaption></figure>').join('')
    return [mode,'<div class="inroom">'+pics+'</div>']
   })
-  return views.map(([mode,pics])=>mode==='Both angles'?pics:'<details class="alternate"><summary>'+esc(mode)+'</summary>'+pics+'</details>').join('')
+  const depthLink=match.angles.Depth?'<a class="subtle" href="#entry/'+id+'/depth">See shelf depth from the door ↗</a>':''
+  return depthLink+views.map(([mode,pics])=>mode==='Both angles'?pics:'<details class="alternate"><summary>'+esc(mode)+'</summary>'+pics+'</details>').join('')
  }
  const v=findView(r,id),src=custom[id]||v?.img,p=products[id]
  if(!src)return ''
@@ -236,7 +241,7 @@ function results(){
 }
 function routeTo(){
  hidePin()
- let [key,item]=location.hash.slice(1).split('/')
+ let [key,item,view]=location.hash.slice(1).split('/')
  if(!byKey(key)&&!['items','deciding'].includes(key))key='living'
  route=key;room=byKey(key);filter='All';query='';group='all';openKey=item&&Object.hasOwn(products,item)?item:null
  tablesOnly=key==='deciding'&&item==='tables'
@@ -252,6 +257,7 @@ function routeTo(){
  }else if(room&&item){
    const pos=room.views.findIndex(v=>v.id===item)
    if(pos>=0&&room.views[prefs.picks[key]]?.id!==item)prefs.picks[key]=pos
+   if(view==='depth'&&room.views[pos]?.angles?.Depth)prefs.angle='Depth'
  }
  if(room)renderRoom()
  else{
@@ -271,7 +277,8 @@ function updateRoomLink(item){
  // Keep shared item links current without adding history entries for each switch.
  if(typeof history==='undefined')return
  const slug=room.views.filter(v=>v.id===item).length>1?'':'/'+item
- try{history.replaceState(null,'','#'+room.key+slug)}catch{}
+ const view=room.key==='entry'&&prefs.angle==='Depth'&&pairFor(room,item)?.angles.Depth?'/depth':''
+ try{history.replaceState(null,'','#'+room.key+slug+view)}catch{}
 }
 function rerender(focus){
  hidePin();renderRoom()
@@ -303,7 +310,11 @@ document.addEventListener('click',e=>{
   if(v.pairs&&!modes(v).includes(prefs.angle))prefs.angle='Both angles'
   pick(room.key,n);updateRoomLink(v.id);rerender('[data-choice="'+n+'"]')
   $('#announce').textContent=v.label+' · '+live.kind
- }else if('angle' in d){prefs.angle=d.angle;if(room.key==='primary')updateRoomLink(d.angle==='Compare all'?'compare':room.views[index].id);rerender('[data-angle="'+d.angle+'"]')}
+ }else if('angle' in d){
+  prefs.angle=d.angle
+  if(room.key==='primary'||room.key==='entry')updateRoomLink(d.angle==='Compare all'?'compare':room.views[index].id)
+  rerender('[data-angle="'+d.angle+'"]')
+ }
  else if('dots' in d){const hide=b.getAttribute('aria-pressed')==='true';all('.dots').forEach(el=>el.hidden=hide);b.textContent=hide?'Show dots':'Hide dots';b.setAttribute('aria-pressed',!hide)}
  else if('zoom' in d){$('#zoomArt').innerHTML=art(frames[+d.zoom||0],room);$('#zoom').showModal()}
  else if('close' in d)$('#zoom').close()

@@ -267,3 +267,13 @@ input,select,#bubble{background:var(--paper);color:var(--ink)}
  .filters>a{grid-column:1/-1}
 }
 
+
+/* The guide and the original hallway camera share the same aspect ratio. */
+.stage.projection{background:transparent;display:block}
+.projection .visual{width:min(100%,810px);display:block;margin-inline:auto}
+.shelfDepth{position:relative;aspect-ratio:860/925;overflow:hidden;border-radius:10px;background:#f8f7f3}
+.shelfDepth>img,.shelfDepth>svg{display:block;width:100%;height:auto}
+.shelfDepth>svg{position:absolute;inset:0;pointer-events:none}
+.projection #bubble{max-height:min(316px,86%)}
+#zoomArt .shelfDepth{width:min(96vw,78vh)}
+#zoomArt .shelfDepth>svg,#zoomArt .shelfDepth>img{width:100%;max-width:none;max-height:none}

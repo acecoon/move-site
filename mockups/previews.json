@@ -173,6 +173,7 @@
     "details": "mockups/index.html#deciding/s36",
     "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567",
     "roomLink": "mockups/index.html#entry/s36",
+    "depthLink": "mockups/index.html#entry/s36/depth",
     "angles": [
       {
         "label": "Hallway",
@@ -194,6 +195,7 @@
     "details": "mockups/index.html#deciding/s42",
     "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567",
     "roomLink": "mockups/index.html#entry/s42",
+    "depthLink": "mockups/index.html#entry/s42/depth",
     "angles": [
       {
         "label": "Hallway",
@@ -215,6 +217,7 @@
     "details": "mockups/index.html#deciding/s48",
     "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567",
     "roomLink": "mockups/index.html#entry/s48",
+    "depthLink": "mockups/index.html#entry/s48/depth",
     "angles": [
       {
         "label": "Hallway",

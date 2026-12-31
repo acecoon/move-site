@@ -47,6 +47,7 @@ for(const [id,p] of Object.entries(products)){
  const entry={id,title:p.name,brand:p.brand,room:r.name,kind,image,details:detail+'deciding/'+id,shop:p.url}
  if(pair){
   entry.roomLink=detail+r.key+'/'+id
+  if(pair.angles.Depth)entry.depthLink=entry.roomLink+'/depth'
   const views=pairedViews(pair).map(({mode,views})=>[mode,views.map(({label,frame})=>({label,image:path(frame.img)}))])
   entry.angles=views.find(([key])=>key==='Both angles')[1]
   const others=views.filter(([key])=>key!=='Both angles')
