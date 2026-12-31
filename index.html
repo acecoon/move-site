@@ -117,6 +117,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .gate input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .plan{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--line);border-radius:12px}
 [hidden]{display:none!important}
+.ol{display:inline-block;padding:6px 0;margin-right:14px}
 </style>
 </head>
 <body>
@@ -149,8 +150,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
 <div class="tiles" id="f-tiles"></div>
 <h2 class="sec">Bought</h2>
 <div class="grid" id="f-bought"></div>
+<h2 class="sec">Movers, storage and internet</h2>
+<div class="grid" id="f-services"></div>
 <h2 class="sec">Still deciding</h2>
+<p class="note" id="rm-msg" role="status" style="margin:0 0 10px"></p>
 <div class="grid" id="f-deciding"></div>
+<details id="rm" hidden><summary>Removed (<span id="rm-n"></span>)</summary><p class="note">Nothing here is deleted. This list is saved on this device. To clear these from your other devices too, copy the list and paste it to Claude.</p><p style="margin:0 0 12px"><button type="button" class="btn ghost sm" id="rm-copy">Copy the list for Claude</button> <span class="note" id="rm-cm"></span></p><div class="grid" id="f-removed"></div></details>
 <h2 class="sec">Links you saved</h2>
 <div class="cols">
 <div id="f-saved"></div>
@@ -259,7 +264,7 @@ function badge(s){if(!s)return'';const k=s.toLowerCase().replace(/[^a-z]/g,'');c
 
 // ---------- models ----------
 function schedule(){return rows(D.tabs.schedule).map(r=>({date:cdate(r[0]),dtext:cv(r[0]),time:cv(r[1]),what:cv(r[2]),where:cv(r[3]),prep:cv(r[4]),status:cv(r[5])})).filter(x=>x.what)}
-function orders(){return rows(D.tabs.orders).map(r=>({item:cv(r[0]),vendor:cv(r[1]),num:cv(r[2]),ordered:r[3],delivery:r[4],install:cv(r[5]),status:cv(r[6]),total:cnum(r[7]),notes:cv(r[8]),link:cv(r[9])})).filter(x=>x.item)}
+function orders(){return rows(D.tabs.orders).map(r=>({item:cv(r[0]),vendor:cv(r[1]),num:cv(r[2]),ordered:r[3],delivery:r[4],install:cv(r[5]),status:cv(r[6]),total:cnum(r[7]),notes:cv(r[8]),link:cv(r[9]),email:cv(r[10]),more:cv(r[11])})).filter(x=>x.item)}
 function coiRows(){return rows(D.tabs.coi).map(r=>({when:cv(r[0]),what:cv(r[1]),bldg:cv(r[2]),from:cv(r[3]),to:cv(r[4]),status:cv(r[5]),elev:cv(r[6]),next:cv(r[7])})).filter(x=>x.what)}
 function costs(){const raw=D.tabs.costs||{};const keys=Object.keys(raw).map(Number).sort((a,b)=>a-b);let hdr=keys.find(k=>cv(raw[k]?.[0])==='Item'&&/categ/i.test(cv(raw[k]?.[1])));const sum=[],items=[];for(const k of keys){const r=raw[k];if(!Array.isArray(r))continue;if(hdr==null||k<hdr){if(cv(r[0]))sum.push({label:cv(r[0]),n:cnum(r[1]),shown:cv(r[1])})}else if(k>hdr&&cv(r[0])){items.push({item:cv(r[0]),cat:cv(r[1]),paid:r[2],amount:cnum(r[3]),ref:r[4]===true||cv(r[4])==='Yes',notes:cv(r[5])})}}return{sum,items}}
 
@@ -281,15 +286,25 @@ function renderHome(){
   $('coi').innerHTML=coiRows().map(c=>`<div class="card"><div class="h" style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>${esc(c.what)}</h3>${badge(c.status)}</div><div class="meta">${esc(c.when)} · ${esc(c.bldg)}</div>${c.elev?`<div class="row"><span><b>Elevator and dock:</b> ${esc(c.elev)}</span></div>`:''}${c.next?`<details><summary>Next step</summary><p class="nt">${esc(c.next)}</p></details>`:''}</div>`).join('');
   $('fr-home').textContent=fresh();
 }
-function orderCard(o){const del=o.delivery?shortDate(o.delivery):'';const ord=o.ordered?shortDate(o.ordered):'';return`<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>${esc(o.item)}</h3>${badge(o.status)}</div>${o.vendor?`<div class="meta">${esc(o.vendor)}${o.num?' · '+(/^quote/i.test(o.num)?esc(o.num):'#'+esc(o.num)):''}</div>`:''}${o.total!=null?`<div class="price">${money(o.total)}</div>`:''}<div class="row">${ord?`<span><b>Ordered</b> ${esc(ord)}</span>`:''}${del?`<span><b>Arrives</b> ${esc(del)}</span>`:''}${o.install?`<span><b>Setup</b> ${esc(o.install)}</span>`:''}</div>${okUrl(o.link)?`<p style="margin:4px 0 0"><a class="btn ghost sm" href="${esc(o.link)}" target="_blank" rel="noopener">See it</a></p>`:''}${o.notes?`<details><summary>Details</summary><p class="nt">${esc(o.notes)}</p></details>`:''}</div>`}
+// removed pieces: hidden, never deleted. Kept on this device; D.removed is the shared list built into the site.
+const remMap=()=>{try{return JSON.parse(localStorage.getItem('move-removed'))||{}}catch(e){return{}}};
+const isRemoved=n=>{const m=remMap();return n in m?m[n]:(D.removed||[]).includes(n)};
+$('v-furniture').addEventListener('click',e=>{const b=e.target.closest('[data-toggle]');if(!b)return;const n=b.dataset.toggle,m=remMap(),r=!isRemoved(n);m[n]=r;try{localStorage.setItem('move-removed',JSON.stringify(m))}catch(x){}renderFurniture();$('rm-msg').textContent=r?`${n} was removed. It's under Removed below if you want it back.`:`${n} is back on the list.`});
+$('rm-copy').addEventListener('click',()=>copy('Please remove these from the site on all my devices:\n'+orders().filter(o=>isRemoved(o.item)).map(o=>'- '+o.item).join('\n'),$('rm-cm'),'Copied. Paste it to Claude in chat.'));
+const boughtRe=/ordered|scheduled|delivered/i;
+function linksHTML(o){const A=(u,l,c)=>okUrl(u)?`<a class="${c||'btn ghost sm'}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`:'';const top=A(o.link,'See it')+A(o.email,boughtRe.test(o.status)?'Confirmation email':'Emails');const more=(o.more||'').split('\n').map(x=>{const i=x.lastIndexOf(' | ');return i<0?'':A(x.slice(i+3).trim(),x.slice(0,i).trim(),'ol')}).filter(Boolean).join('');return(top?`<p style="margin:4px 0 0;display:flex;flex-wrap:wrap;gap:8px">${top}</p>`:'')+(more?`<div class="meta">Also: ${more}</div>`:'')}
+function orderCard(o){const del=o.delivery?shortDate(o.delivery):'';const ord=o.ordered?shortDate(o.ordered):'';return`<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>${esc(o.item)}</h3>${badge(o.status)}</div>${o.vendor?`<div class="meta">${esc(o.vendor)}${o.num?' · '+(/^quote/i.test(o.num)?esc(o.num):'#'+esc(o.num)):''}</div>`:''}${o.total!=null?`<div class="price">${money(o.total)}</div>`:''}<div class="row">${ord?`<span><b>Ordered</b> ${esc(ord)}</span>`:''}${del?`<span><b>Arrives</b> ${esc(del)}</span>`:''}${o.install?`<span><b>Setup</b> ${esc(o.install)}</span>`:''}</div>${linksHTML(o)}${o.notes?`<details><summary>Details</summary><p class="nt">${esc(o.notes)}</p></details>`:''}</div>`}
 const SERVICE=/movers|internet|fiber|storage unit/i;
 function renderFurniture(){
-  const O=orders().filter(o=>!SERVICE.test(o.item));
-  const bought=O.filter(o=>/ordered|scheduled|delivered/i.test(o.status)),cancel=O.filter(o=>/cancel/i.test(o.status)),deciding=O.filter(o=>!bought.includes(o)&&!cancel.includes(o));
+  const all=orders(),O=all.filter(o=>!SERVICE.test(o.item)),gone=o=>isRemoved(o.item);
+  const bought=O.filter(o=>/ordered|scheduled|delivered/i.test(o.status)),cancel=O.filter(o=>/cancel/i.test(o.status)),undecided=O.filter(o=>!bought.includes(o)&&!cancel.includes(o)),deciding=undecided.filter(o=>!gone(o)),removed=undecided.filter(gone);
   const spent=bought.reduce((a,o)=>a+(o.total||0),0);
   $('f-tiles').innerHTML=`<div class="tile g"><div class="k">Bought</div><div class="v">${bought.length}</div></div><div class="tile"><div class="k">Spent on furniture</div><div class="v">${money(spent)}</div></div><div class="tile"><div class="k">Still deciding</div><div class="v">${deciding.length}</div></div>`;
   $('f-bought').innerHTML=bought.map(orderCard).join('')||'<p class="note">Nothing bought yet.</p>';
-  $('f-deciding').innerHTML=deciding.map(orderCard).join('')||'<p class="note">Nothing open.</p>';
+  const withBtn=(o,l)=>orderCard(o).replace(/<\/div>$/,()=>`<p style="margin:auto 0 0;padding-top:6px"><button type="button" class="btn ghost sm" data-toggle="${esc(o.item)}">${l}</button></p></div>`);
+  $('f-deciding').innerHTML=deciding.map(o=>withBtn(o,'Remove')).join('')||'<p class="note">Nothing open.</p>';
+  $('f-removed').innerHTML=removed.map(o=>withBtn(o,'Put it back')).join('');$('rm-n').textContent=removed.length;$('rm').hidden=!removed.length;
+  $('f-services').innerHTML=all.filter(o=>SERVICE.test(o.item)).map(orderCard).join('');
   $('f-cancel').innerHTML=cancel.map(orderCard).join('');$('f-cancel').closest('details').hidden=!cancel.length;
   $('fr-furn').textContent=fresh();
 }
