@@ -270,7 +270,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 </section>
 
 <section class="view" id="v-costs">
-<h2 class="big">Costs</h2><details class="mnyd"><summary>Show me the money</summary><form class="mnyf"><label for="mny-c">Password</label><div><input id="mny-c" type="text" class="dots" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="btn" type="submit">Enter</button></div><p class="note" role="status"></p></form></details><p class="mnyh" hidden><button class="btn" type="button">Hide the numbers</button></p><p class="sub">Paid so far</p>
+<h2 class="big">Costs</h2><details class="mnyd"><summary>Show me the money</summary><form class="mnyf"><label for="mny-c">Password</label><div><input id="mny-c" type="text" class="dots" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="btn" type="submit">Enter</button></div><p class="note" role="status"></p></form></details><p class="mnyh" hidden><button class="btn ghost sm" type="button">Hide the numbers</button></p><p class="sub">Paid so far</p>
 <p class="sum" id="c-total"></p><p class="sub" id="c-sub"></p>
 <div id="c-cats"></div>
 <h2 class="big">Not paid yet</h2><div class="list" id="c-exp"></div>
@@ -470,7 +470,7 @@ const SERVICE=/movers|internet|fiber|storage unit/i;
 function renderFurniture(){
   const all=orders(),O=all.filter(o=>!SERVICE.test(o.item)),gone=o=>isRemoved(o.item);
   const bought=O.filter(o=>boughtRe.test(o.status)),cancel=O.filter(o=>/cancel/i.test(o.status)),undecided=O.filter(o=>!bought.includes(o)&&!cancel.includes(o)&&!/^amazon/i.test(o.vendor)),deciding=undecided.filter(o=>!gone(o)),removed=undecided.filter(gone);
-  $('f-sub1').textContent=`${deciding.length} thing${deciding.length===1?'':'s'} to choose.`;$('f-sub2').textContent=`${money(bought.reduce((a,o)=>a+(o.total||0),0))} so far`;
+  $('f-sub1').textContent=`${deciding.length} thing${deciding.length===1?'':'s'} left to choose or buy.`;{const paid=costs().sum.find(s=>/^new furniture/i.test(s.label))?.n;$('f-sub2').textContent=`${money(bought.reduce((a,o)=>a+(o.total||0),0))} ordered`+(paid!=null?`, ${money(paid)} of it paid so far`:'')}
   fill('f-deciding',deciding.map(o=>orderRow(o,'Remove')).join('')||'<p class="note">Nothing open.</p>');
   fill('f-bought',bought.map(o=>orderRow(o)).join('')||'<p class="note">Nothing bought yet.</p>');
   const off=removed.map(o=>orderRow(o,'Put it back')).concat(renderLinks());fill('f-removed',off.join(''));$('rm-n').textContent=off.length;$('rm').hidden=!off.length;
