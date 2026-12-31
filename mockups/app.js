@@ -3,6 +3,10 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], 
 const byKey=k=>rooms.find(r=>r.key===k), esc=t=>String(t).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 3.6 12a5.65 5.65 0 0 1 8.4-7.55A5.65 5.65 0 0 1 20.4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'
 let prefs={picks:{},saved:[],angle:'Both angles'}, filter='All', query='', group='all', live, frames=[], route, room, index, openKey, activePin, hideTimer
+for(const r of rooms){
+ const view=purchasedView(r)
+ if(view)prefs.picks[r.key]=r.views.indexOf(view)
+}
 let lastRoom='living',tablesOnly=false
 const assetQuery=document.currentScript?.src.match(/[?]v=[a-f0-9]+$/)?.[0]||''
 const pickName=r=>r.key==='living'?'coffee-table':'view-'+r.key
@@ -28,6 +32,7 @@ window.addEventListener('message',e=>{
   const direct=location.hash.split('/')[1]
   if(room===r&&(direct==='compare'||r.views.some(v=>v.id===direct)))continue
   const i=r.views.findIndex(v=>choiceName(v)===data[pickName(r)])
+  if(i>=0&&alternative(r.views[i].id))continue
   if(i>=0&&prefs.picks[r.key]!==i){
    prefs.picks[r.key]=i
    if(room===r)refresh=true
@@ -48,9 +53,17 @@ function shop(id,label){
  return p.url?'<a class="shop" href="'+esc(p.url)+'" rel="noreferrer noopener" target="_blank" aria-label="'+esc((label||p.link)+' '+p.name)+'">'+(label||p.link)+'</a>':''
 }
 function save(id){
+ if(bought(id))return ''
  return '<button class="save" aria-label="Shortlist '+esc(products[id].name)+'" aria-pressed="'+prefs.saved.includes(id)+'" data-save="'+id+'">'+heart+'</button>'
 }
-function meta(p){return '<span class="meta">'+esc(p.brand)+' <i>·</i> '+p.status+'</span>'}
+function statusText(p){
+ if(p.status==='Bought')return 'Bought · Qty '+p.quantity
+ return bought(p.compareTo)?'Alternative':p.status
+}
+function meta(p){
+ const state=p.status==='Bought'?'<span class="purchased">'+statusText(p)+'</span>':statusText(p)
+ return '<span class="meta">'+esc(p.brand)+' <i>·</i> '+state+'</span>'
+}
 function img(name,alt,lazy=false){
  return '<img '+(lazy?'loading="lazy" ':'')+'src="media/'+name+'.webp'+assetQuery+'" alt="'+esc(alt)+'">'
 }
@@ -102,8 +115,8 @@ function thumb(v,r){
 }
 function option(v,i){
  let id=v.id,p=products[id],isTable=room.key==='living'&&!!v.angles
- let caption=isTable?(id==='roxton'?'Tight fit · '+p.brand:id==='lakiq'?'Raised height 23″':p.brand):v.finish|| (v.pairs?'10″ lower · 8″ upper':v.kind)
- return '<div class="option '+(i===index?'chosen':'')+'"><button data-choice="'+i+'" aria-pressed="'+(i===index)+'">'+thumb(v,room)+'<span><strong>'+v.label+'</strong><small>'+caption+'</small>'+(isTable||v.finish?'<small>'+p.dim+'</small>':'')+'</span></button>'+shop(id,'Shop')+save(id)+'</div>'
+ let caption=id==='rack'?'Brushed aluminium':isTable?(id==='roxton'?'Tight fit · '+p.brand:id==='lakiq'?'Raised height 23″':p.brand):v.finish|| (v.pairs?'10″ lower · 8″ upper':v.kind)
+ return '<div class="option '+(i===index?'chosen':'')+'"><button data-choice="'+i+'" aria-pressed="'+(i===index)+'">'+thumb(v,room)+'<span><strong>'+v.label+'</strong>'+(bought(id)?'<small class="purchased">'+statusText(p)+'</small>':'')+'<small>'+caption+'</small>'+(isTable||v.finish?'<small>'+(p.dim.split(' · ').pop())+'</small>':'')+'</span></button>'+shop(id,bought(id)?'View':'Shop')+save(id)+'</div>'
 }
 function roomLink(r){
  const v=r.views[prefs.picks[r.key]]||r.views[0]
@@ -124,21 +137,26 @@ function renderRoom(){
  const p=products[live.id]
  if(!isMap)lastRoom=room.key
  $('#n-rooms').setAttribute('href','#'+lastRoom)
- $('#n-decide').setAttribute('href',p?.status==='Considering'?'#deciding/'+v.id:'#deciding')
+ $('#n-decide').setAttribute('href',decidingItem(v.id)?'#deciding/'+v.id:'#deciding')
  const views=v.angles?'<div class="angles cameras">'+modes(v).map(name=>'<button data-angle="'+name+'" aria-pressed="'+(mode===name)+'">'+name+'</button>').join('')+'</div>':''
- const more=room.items.filter(id=>!room.views.some(v=>v.id===id))
+ const extra=room.items.filter(id=>!room.views.some(v=>v.id===id))
+ const more=extra.filter(id=>!alternative(id)),otherItems=extra.filter(alternative)
  const type=comparing?'comparison':frames.length===2?'pair':live.img==='$depth'?'projection':live.img.startsWith('$')||['plan','rod','bins','preston','officeplan'].includes(live.img)?'drawing':v.angles?'wide':''
  const media='<div class="stage '+type+'">'+frames.map((a,i)=>comparing?comparisonFrame(a,i):frameHtml(a,i,v)).join('')+'<div id="bubble" hidden></div></div>'
  const dimensions=live.id==='lakiq'?'<details class="dims"><summary>Dimensions</summary>'+img('lakiqClosed','Closed dimensions',true)+img('lakiqLift','Raised dimensions',true)+'</details>':''
  let pick=p?'<div class="picked"><div class="row"><div>'+meta(p)+'<h3>'+p.name+'</h3></div>'+save(live.id)+'</div><div class="dim">'+p.dim+'</div><details><summary>Details</summary><p>'+p.desc+'</p></details>'+dimensions+'<div class="row">'+shop(live.id,'View at '+p.brand)+'</div></div>':''
- const side=isMap?'<div class="maplist">'+rooms.slice(1).map(roomLink).join('')+'</div>':(room.views.length>1?'<div class="options">'+room.views.map(option).join('')+'</div>':'')+pick
+ const choices=room.views.map((v,i)=>({v,i})),current=choices.filter(({v})=>!alternative(v.id)),earlier=choices.filter(({v})=>alternative(v.id))
+ const cards=items=>items.map(({v,i})=>option(v,i)).join('')
+ const options=room.views.length>1?'<div class="options">'+cards(current)+'</div>'+(earlier.length?'<details class="otherChoices" '+(alternative(v.id)?'open':'')+'><summary>Compare alternatives</summary><div class="options">'+cards(earlier)+'</div></details>':''):''
+ const side=isMap?'<div class="maplist">'+rooms.slice(1).map(roomLink).join('')+'</div>':options+pick
  const list=more.length?'<section class="below"><h2>Also in this room</h2><div class="more">'+more.map(id=>row(id,room,false)).join('')+'</div></section>':''
+ const references=otherItems.length?'<details class="otherChoices"><summary>Other alternatives</summary><div class="more">'+otherItems.map(id=>row(id,room,false)).join('')+'</div></details>':''
  const tab=room.name, note=comparing?'Select a name to open both views. Sizes are width × depth × height.':live.note
  app.innerHTML='<div class="topline">'+title(tab,'')+selectRoom()+'</div>'+
  '<div class="layout"><section class="workspace">'+views+media+
  '<div class="tools"><span>'+live.kind+'</span><span class="toolset"><button data-dots aria-pressed="true">Hide dots</button>'+(frames.length===1?'<button data-zoom="0">Enlarge</button>':'')+'</span></div>'+
  '<div class="context">'+(note?'<p>'+note+'</p>':'')+(v.finish?'<details class="scale"><summary>Compare dimensions</summary>'+diagram('$windowSizes',v.id)+'</details>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
- '<aside><div class="row"><h2>'+room.section+'</h2>'+(room.key==='living'?'<a class="subtle" href="#deciding/tables">Compare tables</a>':'')+'</div>'+side+'</aside></div>'+list+
+ '<aside><div class="row"><h2>'+room.section+'</h2>'+(room.key==='living'?'<a class="subtle" href="#deciding/tables">Compare tables</a>':purchasedView(room)?'<a class="subtle" href="#items/bought">Bought</a>':'')+'</div>'+side+'</aside></div>'+list+references+
  '<div class="roomnav"><h2>Room by room</h2><div class="rail">'+rooms.filter(r=>r!==room&&r.key!=='home').map(roomLink).join('')+'</div></div>'
  all('.pin').forEach(b=>{
   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showPin(b)})
@@ -158,7 +176,7 @@ function showPin(b){
  hidePin()
  const id=pinTarget(b),el=$('#bubble'),at=b.getBoundingClientRect(),stage=$('.stage').getBoundingClientRect(),p=products[id],x=at.left+at.width/2-stage.left,y=at.top+at.height/2-stage.top
  activePin=b;b.setAttribute('aria-expanded','true')
- el.innerHTML='<button class="dismiss" data-dismiss aria-label="Close">×</button>'+(p?'<strong>'+p.name+'</strong><small>'+p.dim+' · '+(p.status==='Owned'?'Have it':p.status)+'</small><p>'+p.desc+'</p><div class="row">'+(p.url?shop(id):'<a href="#items/'+id+'">Item details</a>')+save(id)+'</div>':'<a href="#'+id.slice(1)+'">Open '+byKey(id.slice(1)).name+'</a>')
+ el.innerHTML='<button class="dismiss" data-dismiss aria-label="Close">×</button>'+(p?'<strong>'+p.name+'</strong><small>'+p.dim+' · '+(p.status==='Owned'?'Have it':statusText(p))+'</small><p>'+p.desc+'</p><div class="row">'+(p.url?shop(id):'<a href="#items/'+id+'">Item details</a>')+save(id)+'</div>':'<a href="#'+id.slice(1)+'">Open '+byKey(id.slice(1)).name+'</a>')
  el.hidden=false
  let top=y>el.offsetHeight+15?y-el.offsetHeight-12:y+12
  el.style.left=Math.min(Math.max(6,x-el.offsetWidth/2),stage.width-el.offsetWidth-6)+'px'
@@ -166,13 +184,13 @@ function showPin(b){
 }
 const crop={jean:[76,58,2],kalina:[45,75,1.2],bic:[60,35,1.7],stools:[65,62,2.2],mirror:[21,50,1.9],stack:[68,60,1.7],rack0:[23,73,1.55]}
 function preview(id,r){
- const match=pairFor(r,id)
+ const match=pairFor(r,products[id].shownWith||id)
  if(match){
   const views=pairedViews(match).map(({mode,views})=>{
    const pics=views.map(({label,frame})=>'<figure>'+img(frame.img,frame.label,true)+'<figcaption>'+esc(label)+' · '+esc(frame.kind)+'</figcaption></figure>').join('')
    return [mode,'<div class="inroom">'+pics+'</div>']
   })
-  const depthLink=match.angles.Depth?'<a class="subtle" href="#entry/'+id+'/depth">See shelf depth from the door ↗</a>':''
+  const depthLink=match.angles.Depth?'<a class="subtle" href="#entry/'+match.id+'/depth">See shelf depth from the door ↗</a>':''
   return depthLink+views.map(([mode,pics])=>mode==='Both angles'?pics:'<details class="alternate"><summary>'+esc(mode)+'</summary>'+pics+'</details>').join('')
  }
  const v=findView(r,id),src=custom[id]||v?.img,p=products[id]
@@ -195,13 +213,13 @@ function tableCard(id,r){
 function row(id,r,showPreview){
  if(r.key==='kitchen'&&tableImage(byKey('living'),id))r=byKey('living')
  if(tableImage(r,id))return tableCard(id,r)
- const p=products[id],v=findView(r,id),vid=r.views.findIndex(o=>Object.values(o.angles||{o}).includes(v))
- return '<div class="record"><div class="row"><div><strong>'+p.name+'</strong>'+meta(p)+'</div><div class="actions">'+shop(id)+save(id)+'</div></div>'+
+ const p=products[id],v=findView(r,p.shownWith||id),vid=r.views.findIndex(o=>Object.values(o.angles||{o}).includes(v))
+ return '<div class="record"><div class="row"><div><strong>'+p.name+'</strong>'+meta(p)+(bought(id)?'<small>'+p.dim+'</small>':'')+'</div><div class="actions">'+shop(id)+save(id)+'</div></div>'+
  '<details data-detail="'+id+'" '+(openKey===id?'open':'')+'><summary>Details</summary>'+(showPreview||custom[id]?preview(id,r):'')+
- '<div class="dim">'+p.dim+'</div><p>'+p.desc+'</p><div class="row">'+(vid>=0?'<button class="textbtn" data-see="'+r.key+':'+vid+':'+v.img+'">See in '+r.name.toLowerCase()+'</button>':'<a href="#'+r.key+'">Open '+r.name.toLowerCase()+'</a>') +shop(id,'Shop')+'</div></details></div>'
+ (bought(id)?'':'<div class="dim">'+p.dim+'</div>')+'<p>'+p.desc+'</p><div class="row">'+(vid>=0?'<button class="textbtn" data-see="'+r.key+':'+vid+':'+v.img+'">See in '+r.name.toLowerCase()+'</button>':'<a href="#'+r.key+'">Open '+r.name.toLowerCase()+'</a>') +shop(id,bought(id)?'View product':'Shop')+'</div></details></div>'
 }
 function buildList(){
- const deciding=route==='deciding'
+ const deciding=route==='deciding',purchases=filter==='Bought'
  if(tablesOnly){
   app.innerHTML='<div class="topline">'+title('Coffee tables')+'<a class="subtle" href="#living">Living room ↗</a></div>'+
    '<p class="intro">Same angle, approximate scale. Select a table to see both room views. Dimensions are width × depth × height.</p>'+
@@ -210,8 +228,8 @@ function buildList(){
   return
  }
  app.innerHTML=title(deciding?'Still deciding':'Item list',deciding?'Furniture & storage':'All rooms')+
- '<p class="intro">'+(deciding?'Open Details for the room views and measurements.':'Search the room guide, including owned pieces and placement notes.')+' Use the heart to shortlist a piece.</p>'+
- '<div class="filters"><a class="subtle" href="#deciding/tables">Compare tables</a><input type="search" id="search" placeholder="Find a piece" aria-label="Search items" value="'+esc(query)+'"><label class="select"><select id="group" aria-label="Filter by room"><option value="all">All rooms</option>'+rooms.slice(1).map(r=>'<option value="'+r.key+'" '+(group===r.key?'selected':'')+'>'+r.name+'</option>').join('')+'</select></label><div class="angles">'+(deciding?['All','Shortlist']:['All','Shortlist','With links','Owned']).map(f=>'<button data-filter="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><div id="results"></div>'
+ '<p class="intro">'+(purchases?'Open Details to see each purchase in the room.':(deciding?'Open Details for the room views and measurements.':'Search the room guide, including owned pieces and placement notes.')+' Use the heart to shortlist a piece.')+'</p>'+
+ '<div class="filters"><a class="subtle" href="#deciding/tables">Compare tables</a><input type="search" id="search" placeholder="Find a piece" aria-label="Search items" value="'+esc(query)+'"><label class="select"><select id="group" aria-label="Filter by room"><option value="all">All rooms</option>'+rooms.slice(1).map(r=>'<option value="'+r.key+'" '+(group===r.key?'selected':'')+'>'+r.name+'</option>').join('')+'</select></label><div class="angles">'+(deciding?['All','Shortlist']:['All','Bought','Shortlist','With links','Owned']).map(f=>'<button data-filter="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><div id="results"></div>'
  $('#search').oninput=e=>{query=e.target.value;openKey=null;results()}
  results()
 }
@@ -222,33 +240,39 @@ function results(){
   $('#announce').textContent=options.length+' tables'
   return
  }
- let out='',n=0
+ let out='',n=0,quantity=0
  for(let r of rooms.slice(1)){
   if(group!=='all'&&r.key!==group)continue
   const ids=Object.keys(products).filter(id=>{
    const p=products[id]
    if(groupFor(id)!==r)return false
-   if(route==='deciding'&&['Owned','Placement'].includes(p.status))return false
+   if(route==='deciding'&&!decidingItem(id))return false
+   if(filter==='Bought'&&!bought(id))return false
+   if(filter==='Shortlist'&&bought(id))return false
    if(filter==='Shortlist'&&!prefs.saved.includes(id)||filter==='With links'&&!p.url||filter==='Owned'&&p.status!=='Owned')return false
-   return [p.name,p.brand,p.dim,p.desc,r.name,tableImage(r,id)?'Coffee tables':r.key==='living'?'':r.section].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+   return [p.name,p.brand,p.dim,p.desc,statusText(p),r.name,tableImage(r,id)?'Coffee tables':r.key==='living'?'':r.section].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   })
   if(!ids.length)continue
   n+=ids.length
+  if(filter==='Bought')quantity+=ids.reduce((sum,id)=>sum+products[id].quantity,0)
   out+='<section class="listgroup"><h2><a href="#'+r.key+'">'+r.name+'</a></h2><div class="entries">'+ids.map(id=>row(id,r,true)).join('')+'</div></section>'
  }
+ if(out&&filter==='Bought')out='<h2 class="buyCount">'+quantity+(quantity===1?' piece':' pieces')+' bought</h2>'+out
  $('#results').innerHTML=out||'<p class="empty">No matches. Try another room or filter.</p>'
- $('#announce').textContent=n+' items'
+ $('#announce').textContent=filter==='Bought'?quantity+' bought':n+' items'
 }
 function routeTo(){
  hidePin()
  let [key,item,view]=location.hash.slice(1).split('/')
  if(!byKey(key)&&!['items','deciding'].includes(key))key='living'
- route=key;room=byKey(key);filter='All';query='';group='all';openKey=item&&Object.hasOwn(products,item)?item:null
+ // Keep bookmarked previews available when their status changes.
+ if(key==='deciding'&&Object.hasOwn(products,item)&&!decidingItem(item))key='items'
+ route=key;room=byKey(key);filter=key==='items'&&item==='bought'?'Bought':'All';query='';group='all';openKey=item&&Object.hasOwn(products,item)?item:null
  tablesOnly=key==='deciding'&&item==='tables'
  $('#n-decide').setAttribute('href','#deciding')
  if(key==='deciding'&&!item){
   const id=byKey(lastRoom).views[prefs.picks[lastRoom]||0]?.id
-  if(products[id]?.status==='Considering')openKey=id
+  if(decidingItem(id))openKey=id
  }
  if(room)prefs.angle='Both angles'
  if(room&&key==='primary'&&item==='compare'){
@@ -318,7 +342,13 @@ document.addEventListener('click',e=>{
  else if('dots' in d){const hide=b.getAttribute('aria-pressed')==='true';all('.dots').forEach(el=>el.hidden=hide);b.textContent=hide?'Show dots':'Hide dots';b.setAttribute('aria-pressed',!hide)}
  else if('zoom' in d){$('#zoomArt').innerHTML=art(frames[+d.zoom||0],room);$('#zoom').showModal()}
  else if('close' in d)$('#zoom').close()
- else if('filter' in d){filter=d.filter;openKey=null;buildList()}
+ else if('filter' in d){
+  filter=d.filter;openKey=null
+  if(route==='items'&&typeof history!=='undefined'){
+   try{history.replaceState(null,'',filter==='Bought'?'#items/bought':'#items')}catch{}
+  }
+  buildList()
+ }
  else if('see' in d){
   const [k,n,img]=d.see.split(':'),v=byKey(k).views[+n];pick(k,+n)
   if(v.angles)prefs.angle=v.pairs?'Both angles':Object.keys(v.angles).find(key=>v.angles[key].img===img)||'Balcony'

@@ -2,9 +2,17 @@
 // The room, the lists and the public preview index share these lookups.
 const custom={gear:'$drawing',rack:'rack',infinity:'infinity',lager:'lager',even:'even',kgt:'$drawing',plie2:'$drawing',plie3:'$drawing'}
 const groupFor=id=>rooms.find(r=>r.views.some(v=>v.id===id))||rooms.find(r=>r.items.includes(id))
+// Keep earlier comparisons accessible when a purchase settles a choice.
+const bought=id=>products[id]?.status==='Bought'
+const alternative=id=>bought(products[id]?.compareTo)
+const decidingItem=id=>products[id]?.status==='Considering'&&!alternative(id)
+const purchasedView=r=>r.views.find(v=>v.pairs&&bought(v.id))
 function findView(r,id){
  for(let v of r.views)if(v.id===id)return Object.values(v.angles||{v})[0]
- for(let v of r.views)for(let a of Object.values(v.angles||{v}))if(a.pins.some(p=>p[0]===id))return a
+ const current=purchasedView(r)
+ for(const v of current?[current,...r.views]:r.views){
+  for(const a of Object.values(v.angles||{v}))if(a.pins.some(p=>p[0]===id))return a
+ }
 }
 function pairFor(r,id){
  return r.views.find(v=>v.id===id&&v.pairs)

@@ -11,8 +11,8 @@ function update(file,content){
  else if(read(file)!==content)writeFileSync(new URL(file,base),content)
 }
 const source=read('catalog.js')+'\n'+read('placement.js')
-const {rooms,products,groupFor,findView,custom,pairFor,pairedViews,tableImage}=runInNewContext(
- source+"\n;setIslandView(rooms.find(r=>r.key==='living').views[0]);"+'({rooms,products,groupFor,findView,custom,pairFor,pairedViews,tableImage})'
+const {rooms,products,groupFor,findView,custom,pairFor,pairedViews,tableImage,decidingItem}=runInNewContext(
+ source+"\n;setIslandView(rooms.find(r=>r.key==='living').views[0]);"+'({rooms,products,groupFor,findView,custom,pairFor,pairedViews,tableImage,decidingItem})'
 )
 const media=readdirSync(new URL('media/',base)).filter(n=>n.endsWith('.webp')).sort()
 function path(name){
@@ -37,7 +37,11 @@ for(const r of rooms)for(const v of r.views){
 }
 const rows=[]
 for(const [id,p] of Object.entries(products)){
- if(p.status!=='Considering')continue
+ if(p.status==='Bought'){
+  assert(Number.isInteger(p.quantity)&&p.quantity>0,'Missing quantity for '+id)
+  assert(p.url?.startsWith('https://')&&pairFor(groupFor(id),p.shownWith||id),'Missing purchase reference for '+id)
+ }
+ if(!decidingItem(id))continue
  const r=groupFor(id),v=findView(r,id),pair=pairFor(r,id)
  const src=custom[id]||v?.img
  assert(src,'Missing preview for '+id)

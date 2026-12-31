@@ -277,3 +277,9 @@ input,select,#bubble{background:var(--paper);color:var(--ink)}
 .projection #bubble{max-height:min(316px,86%)}
 #zoomArt .shelfDepth{width:min(96vw,78vh)}
 #zoomArt .shelfDepth>svg,#zoomArt .shelfDepth>img{width:100%;max-width:none;max-height:none}
+
+.purchased{color:var(--green);font-weight:600}
+.otherChoices{margin:10px 0}
+.otherChoices>summary{padding:10px 0}
+.option .purchased{margin-top:4px}
+.buyCount{margin-bottom:14px;color:var(--green)}
