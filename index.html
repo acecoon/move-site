@@ -381,6 +381,16 @@ function renderLinks(){const m=linksAll(),row=(k,v)=>`<div class="item"><div cla
 const sameUrl=(a,b)=>{try{const x=new URL(a),y=new URL(b);return x.host===y.host&&x.pathname===y.pathname}catch(e){return false}};
 window.knownPiece=u=>{const l=Object.values(linksAll()).find(v=>(v.size||v.note)&&sameUrl(v.link,u));return l?{what:l.what,size:l.size||l.note}:null};
 window.savePiece=v=>{const m=linksAll();if(Object.entries(m).some(([,x])=>!x.gone&&sameUrl(x.link,v.link)))return;setL('links','l'+Date.now(),{link:v.link,what:v.what,note:v.note}).catch(()=>{})};
+// reads the text in a screenshot, on this device. The reader (Tesseract, about 7 MB) loads from our own site the first time.
+let ocrW=null;
+const ocrStart=()=>ocrW=ocrW||(async()=>{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});const u=p=>new URL('ocr/'+p,location.href.split('#')[0]).href;const w=await Tesseract.createWorker('eng',1,{workerPath:u('worker.min.js'),corePath:u('tesseract-core-simd-lstm.wasm.js'),langPath:u('').replace(/\/$/,''),workerBlobURL:false,gzip:true});return w})().catch(e=>{ocrW=null;throw e});
+window.readPicture=async(file,good)=>{const w=await ocrStart(),im=await createImageBitmap(file),k=Math.min(im.width<1500?2.2:1,3000/im.width),W=Math.round(im.width*k),H=Math.round(im.height*k);
+  const draw=flip=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const v=p[i]*.3+p[i+1]*.59+p[i+2]*.11;sum+=v;p[i]=p[i+1]=p[i+2]=v}const dark=sum/(p.length/4)<115;if(dark!==flip)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];g.putImageData(d,0,0);return c};
+  let best=null;for(const[flip,psm,th]of[[false,'3',0],[false,'11',0],[true,'3',0],[false,'3',2]]){await w.setParameters({tessedit_pageseg_mode:psm,thresholding_method:String(th)});const{data}=await w.recognize(draw(flip),{},{text:true,blocks:true});const lines=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>({text:l.text,name:l.text.trim().replace(/^[^A-Za-z]+/,'').replace(/[^A-Za-z0-9)]+$/,''),h:l.bbox.y1-l.bbox.y0,c:l.confidence,box:Object.fromEntries(Object.entries(l.bbox).map(([a,v])=>[a,v/k]))}));
+    const mid=lines.map(l=>l.h).sort((a,b)=>a-b)[lines.length>>1]||0,t=lines.filter(l=>l.h>=mid*1.35&&l.c>60&&/^[A-Za-z][\w&'’.,()\-\u2013\u2014 ]{5,60}$/.test(l.name)&&(l.text.match(/[a-z]/gi)||[]).length>5&&!/\b(sale|shop|cart|free|dimensions?|details|overview|sizes?|specifications?|get it|order now|colou?r|qty|add|deliver\w*|standard|configured|price|stock|return\w*|choose|new furniture|v)\b/i.test(l.text)).sort((a,b)=>b.h-a.h)[0];
+    const r={text:data.text,lines,title:t?t.name:''};best=best||r;if(good(data.text)){best={...r,title:r.title||best.title};break}}
+  im.close();return best};
+document.addEventListener('paste',e=>{if(location.hash!=='#layout')return;const f=[...(e.clipboardData?.files||[])].find(f=>/^image\//.test(f.type));if(f){e.preventDefault();$('ed-f').contentWindow.takePicture?.(f)}});
 // the floor plan editor talks to this in place of a database
 const vis=o=>({exists:!!o,metadata:{fromCache:false},data:()=>o});
 let seed=null,saveT=0,pending=null,lastAt=0;
@@ -466,7 +476,7 @@ function nySvg(L,edit){const b=M.ny.box,rank={rug:0},z=i=>(i.k==='rug'?0:i.go===
     else{const fs=!i.label?0:Math.min(9,(len-tg-3)/(i.label.length*.56));if(fs>=5&&thick>=8)lab=T(tall?cx:cx+tg/2,tall?cy+tg/2:cy,i.label,t,tall,fs.toFixed(1))}
     if(i.tag){const x=art?(down?cx:cx+dir*9):rug?i.x+14:tall||len<30?cx:cx-len/2+11,y=art?(down?i.y+13:cy):rug?i.y+i.h-13:tall&&len>=30?cy-len/2+11:cy;tag=`<circle cx="${x}" cy="${y}" r="8" fill="${f}" stroke="#fff" stroke-width="1.5"/>`+T(x,y+.4,i.tag,'#fff',0,10).replace('<text','<text font-weight="700"')}
     const X=i.go==='no'&&!art?`<g transform="rotate(${i.r||0} ${cx} ${cy})" stroke="#8a8a8a" stroke-width="1.5"><path d="M${i.x} ${i.y}L${i.x+i.w} ${i.y+i.h}M${i.x+i.w} ${i.y}L${i.x} ${i.y+i.h}"/></g>`:'';
-    if(i.go==='no'){const fs=Math.max(5.5,Math.min(9,(Math.max(W,H)-4)/6.2)),up=H>W*1.15&&W<60,w=fs*6.3,s='Not coming',bx=art?(down?cx:cx+dir*8):cx,by=art&&down?i.y+11:cy,v=up||art&&!down;lab=`<rect x="${bx-(v?fs*.7:w/2)}" y="${by-(v?w/2:fs*.7)}" width="${v?fs*1.4:w}" height="${v?w:fs*1.4}" rx="2" fill="#fff" stroke="#8a8a8a" stroke-width=".6"/>`+T(bx,by,s,'#333',v,+(fs*1.0).toFixed(1))}
+    if(i.go==='no'){const fs=Math.max(5.5,Math.min(9,(Math.max(W,H)-4)/6.2)),up=H>W*1.15&&W<60,s=art?`✕ ${i.label}, not coming`:'Not coming',w=s.length*fs*.6,bx=art?(down?cx:cx+dir*8):cx,by=art&&down?i.y+11:cy,v=up||art&&!down;lab=`<rect x="${bx-(v?fs*.7:w/2)}" y="${by-(v?w/2:fs*.7)}" width="${v?fs*1.4:w}" height="${v?w:fs*1.4}" rx="2" fill="#fff" stroke="#8a8a8a" stroke-width=".6"/>`+T(bx,by,s,'#333',v,+(fs*1.0).toFixed(1))}
     const hit=edit&&Math.min(W,H)<16?`<rect x="${cx-Math.max(W,18)/2}" y="${cy-Math.max(H,18)/2}" width="${Math.max(W,18)}" height="${Math.max(H,18)}" fill="transparent"/>`:'';
     return`<g ${edit?`class="${on?'sel':''}" data-ny-id="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}, ${i.go==='ask'?'not decided':GO[i.go]}"`:''}><title>${esc(i.name)}</title>${body}${X}${lab}${tag}${hit}</g>`}).join('');
   return`<svg viewBox="${b.join(' ')}" font-family="Jost,sans-serif" role="${edit?'group':'img'}" aria-label="New York apartment plan">${M.ny.walls}${shapes}</svg>`}
@@ -477,8 +487,8 @@ const goBtns=i=>`<div class="go" role="group" aria-label="Where ${esc(i.name)} g
 function renderNy(){if(!M)return;const L=nyItems(),stor=L.filter(i=>i.go==='storage'),ask=L.filter(i=>i.go==='ask'),html=(s,h)=>{const e=$(s);if(e&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}};
   // movers: view only
   html('mv-ny',nySvg(L,false));html('mv-nykey',nyKey(L)+nyNames(L));html('mv-stor',stor.map(nyPic).join(''));html('mv-ask',ask.map(nyPic).join(''));$('mv-ask-w').hidden=!ask.length;
-  const list=(t,arr)=>arr.length?`<div class="card"><h3>${esc(t)}</h3><ul>${arr.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:'',ch=g=>L.filter(i=>i.go===g&&i.first!==g).map(i=>i.name+(i.note?': '+i.note:''));
-  html('mv-lists',list('Also going to Austin',ch('austin'))+list('Not coming to Austin',M.notcoming.concat(ch('no'))));
+  const list=(t,arr)=>arr.length?`<div class="card"><h3>${esc(t)}</h3><ul>${arr.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:'',ch=g=>L.filter(i=>i.go===g&&(g==='no'||i.first!==g)).map(i=>i.name+(i.note?': '+i.note:''));
+  html('mv-lists',list('Also going to Austin',ch('austin'))+list('Not coming to Austin',ch('no').concat(M.notcoming)));
   if(!D)return;
   const qs=L.filter(i=>i.first==='ask'),open=qs.filter(i=>i.go==='ask').length,noPic=stor.filter(i=>!i.img).length;
   $('q-sub').textContent=open?`${open} left to answer. You can change an answer any time.`:'All answered. You can change an answer any time.';
