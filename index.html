@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Move</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f0ec);--mute:light-dark(#5f5e5a,#a9a8a3);--line:light-dark(#e2e0da,#2e2e2e);--soft:light-dark(#f5f4f0,#1c1c1c);--red:#e10600;--green:#14532d;--green2:light-dark(#e7f3ec,#15291d);--greenink:light-dark(#14532d,#9fd8b3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,Futura,"Century Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
+a{color:var(--red)}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:18px 18px 10px;max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(26px,5vw,38px);font-weight:700;letter-spacing:-.01em}
+header h1 span{color:var(--red)}
+#who{margin:0;color:var(--mute);font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{max-width:1100px;margin:0 auto;padding:8px 14px;display:flex;gap:6px;scrollbar-width:none}
+nav .scroll::-webkit-scrollbar{display:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:8px 14px;border:1px solid var(--line);border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:16px 18px 70px}
+section.view{display:none}section.view.on{display:block}
+h2.sec{font-size:clamp(22px,3.6vw,30px);margin:30px 0 12px}
+h2.sec:first-child{margin-top:6px}
+.lead{color:var(--mute);margin:4px 0 14px;max-width:70ch}
+.note{font-size:14px;color:var(--mute)}
+.fresh{font-size:13px;color:var(--mute);margin:26px 0 0}
+/* Today */
+.today{background:var(--green);color:#fff;border-radius:20px;padding:20px 20px 8px}
+.today .lbl{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.today h2{font-size:clamp(30px,7vw,48px);font-weight:700;margin:2px 0 10px}
+.today .it{border-top:1px solid rgba(255,255,255,.25)}
+.today .it .t,.today .it .w,.today .it .p{color:rgba(255,255,255,.85)}
+.today .badge{border-color:rgba(255,255,255,.7);color:#fff}
+.today .empty{padding:6px 0 14px;opacity:.9}
+.tmr{border:2px solid var(--green);border-radius:20px;padding:16px 20px 6px;margin-top:14px;background:var(--green2)}
+.tmr .lbl{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--greenink)}
+.tmr h2{font-size:clamp(24px,5vw,34px);font-weight:700;margin:2px 0 8px;color:var(--greenink)}
+.it{padding:12px 0}
+.it+.it{border-top:1px solid var(--line)}
+.it .h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.it .n{font-size:19px;font-weight:600}
+.it .t{font-weight:600;color:var(--red)}
+.it .w{color:var(--mute);font-size:15px}
+.it .p{color:var(--mute);font-size:15px;margin-top:3px}
+.it.done .n{text-decoration:line-through;opacity:.7}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.b-booked{color:light-dark(#1d6b3a,#7fd39c)}.b-waiting{color:light-dark(#8a5a00,#f2c46d)}.b-notbooked{color:var(--mute)}.b-done{color:light-dark(#1f4fa8,#8fb5ff)}
+.b-ordered{color:light-dark(#1f4fa8,#8fb5ff)}.b-scheduled{color:light-dark(#6a2fa8,#c6a2ff)}.b-delivered{color:light-dark(#1d6b3a,#7fd39c)}.b-considering{color:light-dark(#a24a00,#ffb27a)}.b-cancelled{color:var(--red)}.b-sent{color:light-dark(#0f6f6f,#7fd6d6)}.b-approved{color:light-dark(#1d6b3a,#7fd39c)}.b-problem{color:var(--red)}
+/* Upcoming */
+.day{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 22px;padding:16px 0;border-top:2px solid var(--ink)}
+@media(max-width:640px){.day{grid-template-columns:minmax(0,1fr)}}
+.day .d{font-size:clamp(26px,5.4vw,34px);font-weight:700;line-height:1}
+.day .wd{color:var(--mute);font-size:15px;margin-top:4px}
+.day .it:first-child{padding-top:2px}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card h3{font-size:18px}
+.card .meta{color:var(--mute);font-size:15px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
+.card .row b{font-weight:600}
+.card .price{font-size:22px;font-weight:700}
+.card details{margin-top:2px}.card summary{min-height:36px;font-size:15px;color:var(--mute);font-weight:500}
+.card .nt{font-size:15px;color:var(--mute);margin:4px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:8px 0 6px}
+.tile{background:var(--soft);border-radius:16px;padding:14px 16px}
+.tile .k{font-size:14px;color:var(--mute)}.tile .v{font-size:clamp(24px,5vw,32px);font-weight:700;line-height:1.15}
+.tile.g{background:var(--green);color:#fff}.tile.g .k{color:rgba(255,255,255,.85)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.num,th.num{text-align:right;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:15px}
+.panel{background:var(--soft);border-radius:16px;padding:16px}
+.panel label{display:block;font-weight:500;margin:10px 0 4px}
+.panel input,.panel select,.panel textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media(max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
+.embed{margin:6px 0 10px}
+.embed.tall{height:78vh;overflow:auto}
+.fallback{padding:12px;border:1px dashed var(--line);border-radius:14px}
+.fallback img{display:block;width:100%;height:auto;margin-top:10px;border-radius:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:12px}
+.gal figure{margin:0}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--soft)}
+.gal figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+.req{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.req b{display:block}.req span{color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.lk{display:block;border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);min-height:44px}
+.lk b{display:block;font-size:18px}.lk span{color:var(--mute);font-size:15px}
+.lk:hover{border-color:var(--ink)}
+.upd{padding:12px 0;border-top:1px solid var(--line)}
+.upd .when{font-size:14px;font-weight:600;color:var(--red)}
+.inbox img{max-width:180px;border-radius:10px;margin:6px 6px 0 0}
+/* Movers */
+.addr{font-size:18px;font-weight:500}
+.mwhen{color:var(--red);font-weight:600;margin:2px 0 4px}
+.card ul{margin:6px 0 0;padding-left:1.2em}.card li{margin:4px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.gate{max-width:440px;margin:28px auto}.gate label{display:block;font-weight:500;margin:10px 0 4px}
+.gate input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.plan{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--line);border-radius:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Move</h1><p id="who"></p></header>
+<nav id="nav" hidden><div class="scroll">
+<a href="#home">Home</a><a href="#furniture">Furniture</a><a href="#costs">Costs</a><a href="#layout">Layout</a><a href="#updates">Updates</a><a href="#docs">Documents</a><a href="#movers">Movers view</a>
+</div></nav>
+<main>
+<section class="view" id="v-gate"><form class="panel gate" id="gate">
+<h2>Abby's pages</h2>
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<p style="margin:12px 0 0"><button class="btn" type="submit">Open</button> <span class="note" id="g-msg" role="status"></span></p>
+<p class="note">Here for the move? Use the full link you were sent. It opens the movers page without a password.</p>
+</form></section>
+
+<section class="view" id="v-home">
+<div class="today" aria-live="polite"><div class="lbl">Today</div><h2 id="t-date"></h2><div id="t-list"></div></div>
+<div class="tmr"><div class="lbl">Tomorrow</div><h2 id="m-date"></h2><div id="m-list"></div></div>
+<h2 class="sec">Coming up</h2>
+<div id="upcoming"></div>
+<h2 class="sec">Building approvals (COI)</h2>
+<p class="lead">Each building has to approve the insurance certificate before anyone can move or deliver.</p>
+<div class="grid" id="coi"></div>
+<details id="past"><summary>Earlier</summary><div id="pastlist"></div></details>
+<p class="fresh" id="fr-home"></p>
+</section>
+
+<section class="view" id="v-furniture">
+<h2 class="sec">Furniture</h2>
+<div class="tiles" id="f-tiles"></div>
+<h2 class="sec">Bought</h2>
+<div class="grid" id="f-bought"></div>
+<h2 class="sec">Still deciding</h2>
+<div class="grid" id="f-deciding"></div>
+<h2 class="sec">Links you saved</h2>
+<div class="cols">
+<div id="f-saved"></div>
+<form class="panel" data-add="Furniture link">
+<h3>Save a piece you're looking at</h3>
+<label for="s-url">Link</label><input id="s-url" name="link" type="url" placeholder="https://" required>
+<label for="s-what">What it is</label><input id="s-what" name="what" placeholder="Rug, lamp, side table">
+<label for="s-note">Room, size or note</label><textarea id="s-note" name="note" rows="2"></textarea>
+<p style="margin:12px 0 0"><button class="btn" type="submit">Copy for Claude</button></p><p class="note" data-msg></p>
+</form>
+</div>
+<details><summary>Cancelled</summary><div class="grid" id="f-cancel" style="margin-top:8px"></div></details>
+<p class="fresh" id="fr-furn"></p>
+</section>
+
+<section class="view" id="v-costs">
+<h2 class="sec">Costs</h2>
+<div class="tiles" id="c-tiles"></div>
+<h2 class="sec">Where it went</h2>
+<div id="c-cats"></div>
+<h2 class="sec">Everything paid</h2>
+<div class="scroll"><table id="c-items"></table></div>
+<h2 class="sec">Coming up, not paid yet</h2>
+<p class="lead">These aren't counted above until they're paid.</p>
+<div class="scroll"><table id="c-exp"></table></div>
+<p class="fresh" id="fr-costs"></p>
+</section>
+
+<section class="view" id="v-layout">
+<h2 class="sec">Layout</h2>
+<p class="lead">The latest picture of your floor plan. The button opens the live one, where you can move things around.</p>
+<div class="cols">
+<div><p style="margin:0 0 10px"><a class="btn" href="https://claude.ai/artifact/QTtGrdhVXGRjz6ZkSD9zte" target="_blank" rel="noopener">Open the live floor plan to edit</a></p><h3 id="planAt" style="margin:16px 0 6px"></h3><img class="plan" data-plan alt="Floor plan with the furniture placed"></div>
+<form class="panel" data-add="Floor plan piece">
+<h3>Add to the floor plan</h3>
+<label for="r-url">Link to the piece</label><input id="r-url" name="link" type="url" placeholder="https://" required>
+<label for="r-what">What it is and where it goes</label><input id="r-what" name="what" placeholder="Rug, living room">
+<label for="r-note">Note</label><textarea id="r-note" name="note" rows="2" placeholder="Size, color, or 'instead of the Jean'"></textarea>
+<p style="margin:12px 0 0"><button class="btn" type="submit">Copy for Claude</button></p><p class="note" data-msg></p>
+</form>
+</div>
+<h2 class="sec">3D views and renders</h2>
+<p class="lead">Send renders and other visuals to Claude in chat and they get added here.</p>
+<div class="links"><a class="lk" href="https://claude.ai/artifact/L7fTcB3v5foUrMDpZi7kL6"><b>Second bedroom in 3D</b><span>PAX, shoe racks, sim rig and desk</span></a></div>
+
+<div class="gal" id="gal"></div>
+</section>
+
+<section class="view" id="v-updates">
+<h2 class="sec">Updates</h2>
+<p class="lead">Notes from ChatGPT and other helpers, plus what changed.</p>
+<h2 class="sec">Added by other helpers</h2><div id="additions"></div>
+<h2 class="sec">What changed</h2>
+<div id="upd"></div>
+</section>
+
+<section class="view" id="v-docs">
+<h2 class="sec">Documents</h2>
+<p class="lead">The live documents behind these pages. They're kept up to date as orders, emails and plans change.</p>
+<div class="links">
+<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_dv4p3bemmp.0"><b>Schedule</b><span>Every date, in the orders Sheet</span></a>
+<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_st82rcpw7v.0"><b>Orders</b><span>What's ordered, delivery, totals</span></a>
+<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_k25d7964v5.0"><b>Costs</b><span>Everything paid and refundable</span></a>
+<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_8cqxmngy6h.0"><b>COI and building</b><span>Insurance approvals and elevators</span></a>
+<a class="lk" href="https://claude.ai/artifact/5DeSKsCEwSHg33zywKuSce"><b>Furnishing plan and to-dos</b><span>Options, measurements, checklists</span></a>
+<a class="lk" href="https://claude.ai/artifact/QTtGrdhVXGRjz6ZkSD9zte"><b>Live floor plan</b><span>Open full screen</span></a>
+<a class="lk" href="https://claude.ai/artifact/QNLyUSrero46VG4kFmT4Uf"><b>Art plan</b><span>What hangs where</span></a>
+<a class="lk" href="https://claude.ai/artifact/HfmJWpX4EB3ZtdCMbyp8Pz"><b>Art game</b><span>Where does it hang?</span></a>
+<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_hgt9agcbtm.0"><b>Art and walls</b><span>The Art tab of the Sheet</span></a>
+<a class="lk" href="https://claude.ai/artifact/L7fTcB3v5foUrMDpZi7kL6"><b>Second bedroom in 3D</b><span>Closet, racks, sim rig, desk</span></a>
+<a class="lk" href="https://claude.ai/artifact/JgVgDsKE1mdHUKnyLPpgdQ"><b>Old layout (set aside)</b><span>Kept as a record</span></a>
+</div>
+</section>
+
+<section class="view" id="v-movers">
+<div id="mv-own" class="panel" hidden><b>This is what the movers see.</b><p class="note" style="margin:2px 0 10px">Only people with this link can open it. They can't see your other pages.</p><button class="btn sm" id="copylink">Copy the movers link</button> <span class="note" id="cl-msg"></span></div>
+<h2 class="sec" id="mv-h">Move details</h2>
+<p class="lead" id="mv-lead"></p>
+<div class="grid2" id="mv-addr"></div>
+<h2 class="sec">Where everything goes</h2>
+<img class="plan" data-plan alt="Floor plan with the furniture placed">
+<div class="grid2" id="mv-lists" style="margin-top:18px"></div>
+</section>
+
+</main>
+<p style="text-align:center;margin:0 0 40px"><a href="#login" id="tologin" class="note" hidden>Abby's pages</a><button class="btn ghost sm" id="lock" hidden>Lock this device</button></p>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https:\/\//.test(u||'');
+let D=null,M=null,mkey=null;
+// ---------- cell helpers ----------
+function fmtTime(t){const m=/^(\d{1,2}):(\d{2})/.exec(t||'');if(!m)return t||'';let h=+m[1];const mi=m[2],ap=h>=12?'PM':'AM';h=h%12||12;return h+(mi!=='00'?':'+mi:'')+' '+ap}
+function cv(c){if(c==null)return'';if(typeof c!=='object')return String(c).replace(/^'/,'');if(c.shown!=null)return String(c.shown);if(c.value!=null)return cv(c.value);if(c.date)return c.date;if(c.time)return fmtTime(c.time);if(c.number!=null)return String(c.number);if(c.bool!=null)return c.bool?'Yes':'';return''}
+function cnum(c){if(c&&typeof c==='object'){if(c.number!=null)return+c.number;if(c.value!=null)return cnum(c.value)}if(typeof c==='number')return c;const n=parseFloat(String(c??'').replace(/[$,]/g,''));return isNaN(n)?null:n}
+function cdate(c){if(c&&typeof c==='object'){if(c.date)return c.date;if(c.value!=null)return cdate(c.value)}const s=String(c??'');return/^\d{4}-\d{2}-\d{2}$/.test(s)?s:null}
+function rows(obj){return Object.keys(obj||{}).map(k=>[+k,obj[k]]).filter(([k])=>k>1).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).filter(r=>Array.isArray(r)&&r.some(v=>v!=null&&v!==''))}
+const money=n=>n==null?'':'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseYmd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const longDate=s=>parseYmd(s).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const md=s=>parseYmd(s).toLocaleDateString('en-US',{month:'long',day:'numeric'});
+const wd=s=>parseYmd(s).toLocaleDateString('en-US',{weekday:'long'});
+const shortDate=s=>{const d=cdate(s);return d?parseYmd(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):cv(s)};
+function badge(s){if(!s)return'';const k=s.toLowerCase().replace(/[^a-z]/g,'');const cls={booked:'booked',waiting:'waiting',notbookedyet:'notbooked',done:'done',ordered:'ordered',scheduled:'scheduled',delivered:'delivered',considering:'considering',inquirysent:'waiting',needdetails:'waiting',tobook:'notbooked',cancelled:'cancelled',sent:'sent',approved:'approved',problem:'problem',requested:'waiting',notstarted:'notbooked'}[k]||'notbooked';return`<span class="badge b-${cls}">${esc(s)}</span>`}
+
+// ---------- models ----------
+function schedule(){return rows(D.tabs.schedule).map(r=>({date:cdate(r[0]),dtext:cv(r[0]),time:cv(r[1]),what:cv(r[2]),where:cv(r[3]),prep:cv(r[4]),status:cv(r[5])})).filter(x=>x.what)}
+function orders(){return rows(D.tabs.orders).map(r=>({item:cv(r[0]),vendor:cv(r[1]),num:cv(r[2]),ordered:r[3],delivery:r[4],install:cv(r[5]),status:cv(r[6]),total:cnum(r[7]),notes:cv(r[8]),link:cv(r[9])})).filter(x=>x.item)}
+function coiRows(){return rows(D.tabs.coi).map(r=>({when:cv(r[0]),what:cv(r[1]),bldg:cv(r[2]),from:cv(r[3]),to:cv(r[4]),status:cv(r[5]),elev:cv(r[6]),next:cv(r[7])})).filter(x=>x.what)}
+function costs(){const raw=D.tabs.costs||{};const keys=Object.keys(raw).map(Number).sort((a,b)=>a-b);let hdr=keys.find(k=>cv(raw[k]?.[0])==='Item'&&/categ/i.test(cv(raw[k]?.[1])));const sum=[],items=[];for(const k of keys){const r=raw[k];if(!Array.isArray(r))continue;if(hdr==null||k<hdr){if(cv(r[0]))sum.push({label:cv(r[0]),n:cnum(r[1]),shown:cv(r[1])})}else if(k>hdr&&cv(r[0])){items.push({item:cv(r[0]),cat:cv(r[1]),paid:r[2],amount:cnum(r[3]),ref:r[4]===true||cv(r[4])==='Yes',notes:cv(r[5])})}}return{sum,items}}
+
+// ---------- render ----------
+function itemHTML(x,showDate){const done=/done/i.test(x.status);return`<div class="it${done?' done':''}"><div class="h"><span class="n">${esc(x.what)}</span>${badge(x.status)}</div><div class="h">${x.time?`<span class="t">${esc(x.time)}</span>`:''}${x.where?`<span class="w">${esc(x.where)}</span>`:''}</div>${x.prep?`<div class="p">${esc(x.prep)}</div>`:''}</div>`}
+function fresh(){return `From your orders Sheet, as of ${new Date(D.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`}
+function renderHome(){
+  const now=new Date(),t=ymd(now),tm=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+  const S=schedule();
+  $('t-date').textContent=longDate(t);$('m-date').textContent=longDate(tm);
+  const tod=S.filter(x=>x.date===t),tmr=S.filter(x=>x.date===tm);
+  $('t-list').innerHTML=tod.length?tod.map(x=>itemHTML(x)).join(''):'<div class="empty">Nothing on the schedule today.</div>';
+  $('m-list').innerHTML=tmr.length?tmr.map(x=>itemHTML(x)).join(''):'<div class="it"><span class="w">Nothing on the schedule tomorrow.</span></div>';
+  const up=S.filter(x=>x.date&&x.date>tm),groups=[];for(const x of up){let g=groups.find(g=>g.d===x.date);if(!g)groups.push(g={d:x.date,items:[]});g.items.push(x)}
+  const undated=S.filter(x=>!x.date);
+  $('upcoming').innerHTML=groups.map(g=>{const days=Math.round((parseYmd(g.d)-parseYmd(t))/864e5);return`<div class="day"><div><div class="d">${esc(md(g.d))}</div><div class="wd">${esc(wd(g.d))} · in ${days} days</div></div><div>${g.items.map(x=>itemHTML(x)).join('')}</div></div>`}).join('')+(undated.length?`<div class="day"><div><div class="d">Date to be set</div></div><div>${undated.map(x=>itemHTML(x)).join('')}</div></div>`:'')||'<p class="note">Nothing else on the schedule.</p>';
+  const past=S.filter(x=>x.date&&x.date<t);$('past').hidden=!past.length;
+  $('pastlist').innerHTML=past.map(x=>`<div class="day"><div><div class="d" style="font-size:22px">${esc(md(x.date))}</div></div><div>${itemHTML(x)}</div></div>`).join('');
+  $('coi').innerHTML=coiRows().map(c=>`<div class="card"><div class="h" style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>${esc(c.what)}</h3>${badge(c.status)}</div><div class="meta">${esc(c.when)} · ${esc(c.bldg)}</div>${c.elev?`<div class="row"><span><b>Elevator and dock:</b> ${esc(c.elev)}</span></div>`:''}${c.next?`<details><summary>Next step</summary><p class="nt">${esc(c.next)}</p></details>`:''}</div>`).join('');
+  $('fr-home').textContent=fresh();
+}
+function orderCard(o){const del=o.delivery?shortDate(o.delivery):'';const ord=o.ordered?shortDate(o.ordered):'';return`<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>${esc(o.item)}</h3>${badge(o.status)}</div>${o.vendor?`<div class="meta">${esc(o.vendor)}${o.num?' · '+(/^quote/i.test(o.num)?esc(o.num):'#'+esc(o.num)):''}</div>`:''}${o.total!=null?`<div class="price">${money(o.total)}</div>`:''}<div class="row">${ord?`<span><b>Ordered</b> ${esc(ord)}</span>`:''}${del?`<span><b>Arrives</b> ${esc(del)}</span>`:''}${o.install?`<span><b>Setup</b> ${esc(o.install)}</span>`:''}</div>${okUrl(o.link)?`<p style="margin:4px 0 0"><a class="btn ghost sm" href="${esc(o.link)}" target="_blank" rel="noopener">See it</a></p>`:''}${o.notes?`<details><summary>Details</summary><p class="nt">${esc(o.notes)}</p></details>`:''}</div>`}
+const SERVICE=/movers|internet|fiber|storage unit/i;
+function renderFurniture(){
+  const O=orders().filter(o=>!SERVICE.test(o.item));
+  const bought=O.filter(o=>/ordered|scheduled|delivered/i.test(o.status)),cancel=O.filter(o=>/cancel/i.test(o.status)),deciding=O.filter(o=>!bought.includes(o)&&!cancel.includes(o));
+  const spent=bought.reduce((a,o)=>a+(o.total||0),0);
+  $('f-tiles').innerHTML=`<div class="tile g"><div class="k">Bought</div><div class="v">${bought.length}</div></div><div class="tile"><div class="k">Spent on furniture</div><div class="v">${money(spent)}</div></div><div class="tile"><div class="k">Still deciding</div><div class="v">${deciding.length}</div></div>`;
+  $('f-bought').innerHTML=bought.map(orderCard).join('')||'<p class="note">Nothing bought yet.</p>';
+  $('f-deciding').innerHTML=deciding.map(orderCard).join('')||'<p class="note">Nothing open.</p>';
+  $('f-cancel').innerHTML=cancel.map(orderCard).join('');$('f-cancel').closest('details').hidden=!cancel.length;
+  $('fr-furn').textContent=fresh();
+}
+function renderCosts(){
+  const C=costs();const get=l=>C.sum.find(s=>s.label.toLowerCase()===l.toLowerCase());
+  const tp=get('Total paid'),rf=get('Refundable'),sp=get('Spent');
+  $('c-tiles').innerHTML=`<div class="tile g"><div class="k">Paid so far</div><div class="v">${esc(tp?money(tp.n):'')}</div></div><div class="tile"><div class="k">Comes back to you (deposit)</div><div class="v">${esc(rf?money(rf.n):'')}</div></div><div class="tile"><div class="k">Actually spent</div><div class="v">${esc(sp?money(sp.n):'')}</div></div>`;
+  const cats=C.sum.filter(s=>!/total|refund|spent/i.test(s.label));const mx=Math.max(1,...cats.map(c=>c.n||0));
+  $('c-cats').innerHTML=cats.map(c=>`<div style="margin:0 0 14px"><div style="display:flex;justify-content:space-between;gap:12px"><b style="font-weight:600">${esc(c.label)}</b><span>${money(c.n)}</span></div><div class="bar"><i style="width:${Math.round(100*(c.n||0)/mx)}%"></i></div></div>`).join('');
+  $('c-items').innerHTML='<thead><tr><th>Item</th><th>Category</th><th>Paid</th><th class="num">Amount</th></tr></thead><tbody>'+C.items.map(i=>`<tr><td>${esc(i.item)}${i.ref?' <span class="badge b-booked">Refundable</span>':''}</td><td>${esc(i.cat)}</td><td>${esc(i.paid?shortDate(i.paid):'')}</td><td class="num">${money(i.amount)}</td></tr>`).join('')+'</tbody>';
+  $('c-exp').innerHTML='<thead><tr><th>What</th><th>Amount</th><th>When</th></tr></thead><tbody>'+(D.expected||[]).map(e=>`<tr><td><b style="font-weight:600">${esc(e.what)}</b>${e.note?`<div class="note">${esc(e.note)}</div>`:''}</td><td>${esc(e.amount)}</td><td>${esc(e.when)}</td></tr>`).join('')+'</tbody>';
+  $('fr-costs').textContent=fresh();
+}
+function renderUpdates(){$('upd').innerHTML=(D.updates||[]).map(u=>`<div class="upd"><div class="when">${esc(u.at)}</div><div>${esc(u.text)}</div></div>`).join('')}
+function renderMovers(M){
+  $('mv-lead').textContent=`For the crew moving ${M.contact.name}. Questions: ${M.contact.phone} or ${M.contact.email}. Updated ${M.updated}.`;
+  const box=(t,addr,when,rules)=>`<div class="card"><h3>${esc(t)}</h3><div class="addr">${esc(addr)}</div><div class="mwhen">${esc(when)}</div><ul>${rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
+  $('mv-addr').innerHTML=box(M.from.label,M.from.address,M.from.dates,M.from.rules)+box(M.to.label,M.to.address,M.to.dates,M.to.rules)+(M.care||[]).map(c=>`<div class="card" style="border:2px solid var(--red)"><h3>${esc(c.label)}</h3><p style="margin:0">${esc(c.sub)}</p><ul>${c.items.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('');
+  const list=(t,sub,arr)=>`<div class="card"><h3>${esc(t)}</h3>${sub?`<p class="note" style="margin:0">${esc(sub)}</p>`:''}<ul>${arr.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
+  $('mv-lists').innerHTML=list(M.storage.label,M.storage.where,M.storage.items)+list('Not coming to Austin','',M.notcoming)+list('Ask Abby on delivery day','Not placed yet: Abby will say where these go.',M.decide);
+}
+function renderAll(){renderHome();renderFurniture();renderCosts();renderUpdates()}
+
+// ---------- unlocking ----------
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const get=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error(p);return r.json()};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+async function open_(blob,raw){const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},k,b64(blob.ct));return JSON.parse(new TextDecoder().decode(p))}
+async function derive(blob,pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(blob.salt),iterations:blob.iter},k,256))}
+async function openMovers(key){M=await open_(await get('data/movers.json'),b64(key));mkey=key;renderMovers(M);document.querySelectorAll('[data-plan]').forEach(i=>i.src=M.plan)}
+async function openOwner(raw){D=await open_(await get('data/private.json'),raw);await openMovers(D.moversKey);renderAll();$('planAt').textContent='Floor plan as of '+D.planAt;
+  const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;$('f-saved').innerHTML='<p class="note">Nothing saved yet.</p>';
+  try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length)box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}catch(e){}}
+const VIEWS=['home','furniture','costs','layout','updates','docs','movers'];
+function show(){const h=location.hash.slice(1);let v=D?(VIEWS.includes(h)?h:'home'):(M&&h!=='login'?'movers':'gate');
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('nav').hidden=!D;$('lock').hidden=!D;$('mv-own').hidden=!D;$('tologin').hidden=!!D||v==='gate';
+  $('ttl').textContent=D?'Move hub':M?'Moving information':'Move';$('who').textContent=D||M?'New York to Austin':'';
+  if(D&&v==='home')renderHome()}
+async function route(){const m=/^m=([\w-]+)$/.exec(location.hash.slice(1));if(m&&m[1]!==mkey){try{await openMovers(m[1])}catch(e){$('g-msg').textContent='That link did not work. Check that the whole link was copied.'}}
+  if(m&&D){show();document.querySelector('nav a[href="#movers"]').click();return}show();scrollTo(0,0)}
+addEventListener('hashchange',route);
+$('gate').addEventListener('submit',async e=>{e.preventDefault();$('g-msg').textContent='Opening...';try{const raw=await derive(await get('data/private.json'),$('pw').value.trim().toLowerCase());await openOwner(raw);store.set('move-key',btoa(String.fromCharCode(...raw)));$('pw').value='';$('g-msg').textContent='';location.hash='home';show()}catch(err){D=null;$('g-msg').textContent=err.name==='OperationError'?'That password did not work.':'The page could not load. Check your connection and try again.'}});
+$('lock').addEventListener('click',()=>{store.del('move-key');location.hash='';location.reload()});
+const copy=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent=t}};
+$('copylink').addEventListener('click',()=>copy(location.origin+location.pathname+'#m='+mkey,$('cl-msg'),'Copied. Paste it in a text or email.'));
+document.querySelectorAll('form[data-add]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(f);copy(`${f.dataset.add}: ${d.get('what')||'new piece'}\n${d.get('link')}\n${d.get('note')||''}`.trim(),f.querySelector('[data-msg]'),'Copied. Paste it to Claude in chat and it gets added.')}));
+(async()=>{const k=store.get('move-key');if(k){try{await openOwner(b64(k))}catch(e){D=null;if(e.name==='OperationError')store.del('move-key')}}await route()})();
+setInterval(()=>{if(D)renderHome()},60000);
+}
+</script>
+</body>
+</html>
