@@ -1,4 +1,8 @@
 let graphic=0
+function gothamInches(){
+ const {metric,travelCm}=products.gotham
+ return [metric[0],metric[1],travelCm].map(cm=>cm/2.54)
+}
 function diagram(type,id){
  const g='silver'+(++graphic),m='url(#'+g+')'
  function svg(w,h,body,title){
@@ -42,7 +46,7 @@ function diagram(type,id){
  }
  if(type==='$drawer'){
   // The retailer rounds to half inches. Scale the drawer using Tonelli's metric drawing.
-  const [length,depth,travel]=products[id].drawerCm.map(cm=>cm/2.54)
+  const [length,depth,travel]=gothamInches()
   const origin=334,top=375-length*2,end=origin+depth*4,open=end+travel*4,h=length*4
   const gap=Math.round((560-open)/4),green='#14532d',ink='#262927'
   let b=box(97,42,444,490,'#e8e5df')+box(104,55,166,476,'#c7c4bd',6)+box(256,55,154,164,'#c7c4bd',6)
@@ -60,7 +64,7 @@ function diagram(type,id){
 
  if(type==='$size'){
   // Reconstructed from the 119-inch sectional on the furniture plan.
-  const [length,depth]=products[id].dim.replace('″','').split(' × ').map(Number)
+  const [length,depth]=id==='gotham'?gothamInches():products[id].dim.replace('″','').split(' × ').map(Number)
   const x=334,y=375-length*2,w=depth*4,h=length*4
   const margin=+((78-length)/2).toFixed(1),accent=id==='roxton'?'#b82512':'#14532d'
   let b=box(97,42,444,490,'#e8e5df')+box(104,55,166,476,'#c7c4bd',6)+box(256,55,154,164,'#c7c4bd',6)
@@ -73,7 +77,7 @@ function diagram(type,id){
   b+=line(680,219,680,531)+line(667,219,693,219)+line(667,531,693,531)+box(641,350,82,48,'#f5f4f1')+txt(682,383,'≈78″',24)
   b+=line(430,219,430,y,accent,3)+line(430,y+h,430,531,accent,3)
   b+=txt(521,209,'≈'+margin+'″',25,accent)+txt(521,518,'≈'+margin+'″',25,accent)
-  b+=txt(397,29,(id==='lakiq'?'LAKIQ lift-top':products[id].name)+'   /   '+length+' × '+depth+'″',24)
+  b+=txt(397,29,(id==='lakiq'?'LAKIQ lift-top':products[id].name)+'   /   '+(id==='gotham'?length.toFixed(1):length)+' × '+(id==='gotham'?depth.toFixed(1):depth)+'″',24)
   return svg(800,604,b,products[id].name+' between the chaise and the balcony wall. About '+margin+' inches left at each end.')
  }
  if(type==='$console'){

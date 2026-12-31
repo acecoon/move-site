@@ -19,7 +19,9 @@
         "image": "mockups/media/vistaB.webp"
       }
     ],
-    "thumbnailSource": "mockups/media/vistaB.webp"
+    "thumbnailSource": "mockups/media/vistaB.webp",
+    "dimensions": "44 × 24 × 16″",
+    "sizeLink": "mockups/index.html#living/vista/size"
   },
   {
     "id": "water",
@@ -53,7 +55,9 @@
         }
       ]
     },
-    "thumbnailSource": "mockups/media/waterB.webp"
+    "thumbnailSource": "mockups/media/waterB.webp",
+    "dimensions": "39.38 × 23.36 × 13.78″",
+    "sizeLink": "mockups/index.html#living/water/size"
   },
   {
     "id": "cora",
@@ -75,7 +79,9 @@
         "image": "mockups/media/coraB.webp"
       }
     ],
-    "thumbnailSource": "mockups/media/coraB.webp"
+    "thumbnailSource": "mockups/media/coraB.webp",
+    "dimensions": "47.2 × 25.6 × 11.8″",
+    "sizeLink": "mockups/index.html#living/cora/size"
   },
   {
     "id": "lakiq",
@@ -109,7 +115,9 @@
         }
       ]
     },
-    "thumbnailSource": "mockups/media/lakiqB.webp"
+    "thumbnailSource": "mockups/media/lakiqB.webp",
+    "dimensions": "51 × 29.5 × 14″",
+    "sizeLink": "mockups/index.html#living/lakiq/size"
   },
   {
     "id": "roxton",
@@ -131,7 +139,9 @@
         "image": "mockups/media/roxtonB.webp"
       }
     ],
-    "thumbnailSource": "mockups/media/roxtonB.webp"
+    "thumbnailSource": "mockups/media/roxtonB.webp",
+    "dimensions": "70.9 × 35.4 × 14.6″",
+    "sizeLink": "mockups/index.html#living/roxton/size"
   },
   {
     "id": "jean",
@@ -283,6 +293,9 @@
         "image": "mockups/media/gothamB.webp"
       }
     ],
-    "thumbnailSource": "mockups/media/gothamB.webp"
+    "thumbnailSource": "mockups/media/gothamB.webp",
+    "dimensions": "51.2 × 25.6 × 13″",
+    "sizeLink": "mockups/index.html#living/gotham/size",
+    "drawerLink": "mockups/index.html#living/gotham/drawer"
   }
 ]

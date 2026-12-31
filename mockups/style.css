@@ -288,3 +288,17 @@ input,select,#bubble{background:var(--paper);color:var(--ink)}
 .wallSwitch button{padding:7px 18px;min-height:38px;font-size:15px;font-weight:500;border-radius:7px}
 .wallSwitch button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .wallSwitch button:focus-visible{outline-offset:2px}
+
+/* The same file powers the photo, zoom and saved view. */
+.saveView{position:absolute;bottom:13px;right:13px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;color:#fff;background:rgba(21,23,21,.82);border-radius:5px;font-size:14px;line-height:1.25;text-decoration:none}
+.saveView:hover,.saveView:focus-visible{background:#14532d;color:white}
+.fitPanel{margin:16px 0;border:1px solid var(--line);padding:0 16px;border-radius:10px}
+.fitPanel summary{font-size:16px;padding:13px 0;font-weight:500;text-decoration:none}
+.fitPanel .row{font-size:14px;margin:12px 0 8px;color:var(--quiet)}
+.fitPanel .textbtn{min-height:34px}
+.fitFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.fitFields label{display:flex;flex-direction:column;justify-content:space-between;font-size:14px}
+.fitFields input{margin-top:4px;min-height:42px;padding:8px 10px;width:100%;border:1px solid var(--line);font-size:16px;border-radius:6px;font-variant-numeric:tabular-nums}
+.fitPanel output{display:block;background:var(--mist);padding:12px 14px;border-radius:6px;margin:14px 0 16px;font-size:16px;line-height:1.4}
+@media(max-width:720px){.saveView{bottom:7px;right:7px;padding:6px 9px;min-height:32px;font-size:13px}.fitPanel{padding:0 12px}.fitFields{gap:10px}}
+

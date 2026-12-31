@@ -31,6 +31,7 @@ for(const r of rooms)for(const v of r.views){
    assert(!used.has(frame.img),'Repeated room image '+frame.img)
    used.add(frame.img)
    path(frame.img)
+   if(frame.bareImage)path(frame.bareImage)
   }
  }
  if(r.key==='living')assert(products[v.id].url?.startsWith('https://'),'Missing store for '+v.id)
@@ -56,7 +57,12 @@ for(const [id,p] of Object.entries(products)){
   entry.angles=views.find(([key])=>key==='Both angles')[1]
   const others=views.filter(([key])=>key!=='Both angles')
   if(others.length)entry.alternates=Object.fromEntries(others)
-  if(tableImage(r,id))entry.thumbnailSource=path(tableImage(r,id))
+  if(tableImage(r,id)){
+   entry.thumbnailSource=path(tableImage(r,id))
+   entry.dimensions=p.dim
+   if(pair.angles['Size study'])entry.sizeLink=entry.roomLink+'/size'
+   if(pair.angles['Drawer open'])entry.drawerLink=entry.roomLink+'/drawer'
+  }
  }
  rows.push(entry)
 }

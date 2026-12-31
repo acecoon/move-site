@@ -102,11 +102,76 @@ function modes(v){
  const grouped=new Set(extras.flatMap(([,pair])=>pair))
  return [...(v.pairs?['Both angles']:[]),...(v.pairs?.['Both angles']||[]),...extras.map(([name])=>name),...(v.finish?['Compare all']:[]),...Object.keys(v.angles).filter(k=>!grouped.has(k)&&!v.pairs?.['Both angles'].includes(k))]
 }
+// Measurements remain in this tab while the user switches between cameras.
+// A blank wall or room field is never treated as a confirmed dimension.
+const fitValues={prints:{gap:'2'},gotham:{sofa:'16'}}
+const asInches=n=>Number(n.toFixed(2))+'″'
+function fitResult(key,values){
+ const number=(field,allowZero=false)=>{
+  const v=String(values[field]??'').trim().replace(',','.')
+  if(!v)return null
+  const value=Number(v)
+  if(!/^(?:\d+\.?\d*|\.\d+)$/.test(v)||!Number.isFinite(value)||value<0||(!allowZero&&value===0))return NaN
+  return value
+ }
+ if(key==='prints'){
+  const widths=['w1','w2','w3','w4'].map(k=>number(k)),wall=number('wall'),gap=number('gap',true)
+  if([...widths,gap,wall].some(Number.isNaN))return 'Use positive widths and a gap of zero or more.'
+  if(widths.includes(null)||gap===null){
+   if(widths.every(x=>x===null)&&gap===2&&wall===null)return 'Example only · Four 18″ frames with 2″ gaps need 78″ before end margins.'
+   return 'Enter four outside frame widths and the gap to calculate the row.'
+  }
+  const width=widths.reduce((a,b)=>a+b,0)+gap*3
+  const total='Row width '+asInches(width)+'. '
+  if(wall===null)return total+'Enter the clear wall width to check the fit.'
+  const spare=wall-width
+  if(spare< -1e-7)return total+'Too wide by '+asInches(-spare)+'.'
+  if(spare<1e-7)return total+'No space left at either end.'
+  return total+'Centered, about '+asInches(spare/2)+' remains at each end.'
+ }
+ const [length,depth,travel]=gothamInches()
+ const span=number('span'),across=number('across'),sofa=number('sofa',true)
+ if([span,across,sofa].some(Number.isNaN))return 'Use positive room widths and a sofa gap of zero or more.'
+ const notes=[]
+ if(span!==null){
+  const extra=span-length
+  notes.push(extra<0?'Table exceeds the span by '+asInches(-extra)+'.':'Centered, about '+asInches(extra/2)+' at each end.')
+ }
+ if(across!==null&&sofa!==null){
+  const closed=across-sofa-depth,open=closed-travel
+  notes.push(closed<0?'The table needs '+asInches(-closed)+' more room even when closed.':
+    'TV side · '+asInches(closed)+' closed. '+(open<0?'The drawer needs '+asInches(-open)+' more to open fully.':asInches(open)+' with the drawer fully open.'))
+ }else if(across!==null)notes.push('Enter the gap from sofa to table.')
+ return notes.join(' ')||'Plan estimate · 78″ along the sofa and 72½″ across to the TV unit. Enter your own measurements to check the clearances.'
+}
+function fitPanel(key,expanded){
+ const fields=key==='prints'?
+  [['wall','Clear wall width'],['gap','Gap between frames'],['w1','Frame 1'],['w2','Frame 2'],['w3','Frame 3'],['w4','Frame 4']]:
+  [['span','Chaise to balcony wall'],['across','Sofa to TV unit'],['sofa','Sofa to table']]
+ const values=fitValues[key]
+ const inputs=fields.map(([id,label])=>'<label>'+label+'<input data-field="'+id+'" type="text" inputmode="decimal" autocomplete="off" maxlength="9" value="'+esc(values[id]||'')+'" placeholder="inches"></label>').join('')
+ const help=key==='prints'?'Measure each frame edge to edge, left to right. Exclude door swings, switches and trim from the clear wall width.':
+  'Measure from the sofa front to the TV unit face. The drawer opens toward the TV. Calculations use the metric dimensions. The diagrams keep the original plan estimates.'
+ return '<details class="fitPanel" data-fit="'+key+'" '+(expanded?'open':'')+'><summary>'+(key==='prints'?'Will the four frames fit?':'Check your table clearances')+'</summary>'+
+  '<p>'+help+'</p><div class="row"><span>All measurements in inches</span><button type="button" class="textbtn" data-fit-reset="'+key+'">Reset</button></div>'+
+  '<div class="fitFields">'+inputs+'</div><output aria-live="polite">'+fitResult(key,values)+'</output></details>'
+}
+document.addEventListener('input',e=>{
+ const el=e.target,field=el.dataset?.field
+ if(!field)return
+ const panel=el.closest('[data-fit]'),key=panel?.dataset.fit
+ if(!fitValues[key])return
+ fitValues[key][field]=el.value
+ panel.querySelector('output').textContent=fitResult(key,fitValues[key])
+})
+
+
 function frameHtml(a,i,v){
  const label=Object.keys(v.angles||{}).find(k=>v.angles[k]===a||(a.bareWall&&v.angles[k].img===a.originalImage))||a.label
+ const download=v.pairs&&!a.img.startsWith("$")?'<a class="saveView" href="media/'+esc(a.img)+'.webp'+assetQuery+'" download="'+esc(a.img)+'.webp" target="_blank" rel="noopener" aria-label="Save view · '+esc(a.label)+'">Save view ↓</a>':''
  const tag=frames.length===2?'<span class="camera">'+esc(label)+'</span>':''
  const zoom=frames.length===2?'<button class="magnify" data-zoom="'+i+'" aria-label="Enlarge '+esc(label)+'"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M2 12V18H8M12 18H18V12"/></svg></button>':''
- return '<div class="visual">'+art(a,room)+tag+zoom+'<div class="dots">'+a.pins.map((pinData,j)=>pin(pinData,j,i)).join('')+'</div></div>'
+ return '<div class="visual">'+art(a,room)+tag+zoom+download+'<div class="dots">'+a.pins.map((pinData,j)=>pin(pinData,j,i)).join('')+'</div></div>'
 }
 function comparisonFrame(a,i){
  const v=room.views.find(o=>o.id===a.id),label=v.label+' · '+v.finish
@@ -161,11 +226,12 @@ function renderRoom(){
  const side=isMap?'<div class="maplist">'+rooms.slice(1).map(roomLink).join('')+'</div>':options+pick
  const list=more.length?'<section class="below"><h2>Also in this room</h2><div class="more">'+more.map(id=>row(id,room,false)).join('')+'</div></section>':''
  const references=otherItems.length?'<details class="otherChoices"><summary>Other alternatives</summary><div class="more">'+otherItems.map(id=>row(id,room,false)).join('')+'</div></details>':''
+ const fit=v.id==='gotham'?fitPanel('gotham',false):v.id==='s42'&&frames.some(a=>a.bareImage)?fitPanel('prints',mode==='Picture wall'):''
  const tab=room.name, note=comparing?'Select a name to open both views. Sizes are width × depth × height.':live.note
  app.innerHTML='<div class="topline">'+title(tab,'')+selectRoom()+'</div>'+
  '<div class="layout"><section class="workspace">'+views+wallToggle+media+
  '<div class="tools"><span>'+live.kind+'</span><span class="toolset"><button data-dots aria-pressed="true">Hide dots</button>'+(frames.length===1?'<button data-zoom="0">Enlarge</button>':'')+'</span></div>'+
- '<div class="context">'+(note?'<p>'+note+'</p>':'')+(v.finish?'<details class="scale"><summary>Compare dimensions</summary>'+diagram('$windowSizes',v.id)+'</details>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
+ '<div class="context">'+(note?'<p>'+note+'</p>':'')+(mode==='Picture wall'?'<a class="subtle" href="#entry/s42/hallway'+(prefs.bare?'/bare':'')+'">View from the front door ↗</a>':'')+fit+(v.finish?'<details class="scale"><summary>Compare dimensions</summary>'+diagram('$windowSizes',v.id)+'</details>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
  '<aside><div class="row"><h2>'+room.section+'</h2>'+(room.key==='living'?'<a class="subtle" href="#deciding/tables">Compare tables</a>':purchasedView(room)?'<a class="subtle" href="#items/bought">Bought</a>':'')+'</div>'+side+'</aside></div>'+list+references+
  '<div class="roomnav"><h2>Room by room</h2><div class="rail">'+rooms.filter(r=>r!==room&&r.key!=='home').map(roomLink).join('')+'</div></div>'
  all('.pin').forEach(b=>{
@@ -294,6 +360,7 @@ function routeTo(){
  }else if(room&&item){
    const pos=room.views.findIndex(v=>v.id===item)
    if(pos>=0&&room.views[prefs.picks[key]]?.id!==item)prefs.picks[key]=pos
+   if(view==='size'&&room.views[pos]?.angles?.['Size study'])prefs.angle='Size study'
    if(view==='drawer'&&room.views[pos]?.angles?.['Drawer open'])prefs.angle='Drawer open'
    if(view==='prints'&&room.views[pos]?.pairs?.['Picture wall'])prefs.angle='Picture wall'
    if(view==='hallway'&&room.views[pos]?.angles?.Hallway)prefs.angle='Hallway'
@@ -320,7 +387,8 @@ function updateRoomLink(item){
  const slug=room.views.filter(v=>v.id===item).length>1?'':'/'+item
  const angles=room.key==='entry'&&pairFor(room,item)?.angles
  const mode=prefs.angle
- const section=mode==='Drawer open'&&pairFor(room,item)?.angles[mode]?'/drawer':angles&&({'Depth':'/depth','Deck wall':'/decks','Picture wall':'/prints','Hallway':'/hallway'}[mode]||'')
+ const tableMode=room.key==='living'&&pairFor(room,item)?.angles?.[mode]&&({'Drawer open':'/drawer','Size study':'/size'}[mode])
+ const section=tableMode||angles&&({'Depth':'/depth','Deck wall':'/decks','Picture wall':'/prints','Hallway':'/hallway'}[mode]||'')
  const showBare=angles?.Hallway?.bareImage&&prefs.bare&&['Both angles','Hallway','Depth','Picture wall'].includes(mode)
  const view=(section||'')+(showBare?'/bare':'')
  try{history.replaceState(null,'','#'+room.key+slug+view)}catch{}
@@ -341,6 +409,13 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button'),d=b?.dataset
  if(!e.target.closest('#bubble,.pin'))hidePin()
  if(!b)return
+ if('fitReset' in d){
+  const key=d.fitReset,box=b.closest('[data-fit]')
+  fitValues[key]=key==='prints'?{gap:'2'}:{sofa:'16'}
+  for(const input of box.querySelectorAll('input[data-field]'))input.value=fitValues[key][input.dataset.field]||''
+  box.querySelector('output').textContent=fitResult(key,fitValues[key])
+  return
+ }
  if('save' in d){
   let id=d.save,s=prefs.saved,i=s.indexOf(id);if(i<0)s.push(id);else s.splice(i,1)
   tell('heart-'+id,s.includes(id)?'yes':'no');all('[data-save="'+id+'"]').forEach(k=>k.setAttribute('aria-pressed',s.includes(id)))
@@ -362,7 +437,7 @@ document.addEventListener('click',e=>{
   $('#announce').textContent=prefs.bare?'Bare wall opposite the decks':'Four prints opposite the decks'
  }else if('angle' in d){
   prefs.angle=d.angle
-  if(room.key==='primary'||room.key==='entry'||room.views[index]?.angles?.['Drawer open'])updateRoomLink(d.angle==='Compare all'?'compare':room.views[index].id)
+  if(room.key==='primary'||room.key==='entry'||room.key==='living')updateRoomLink(d.angle==='Compare all'?'compare':room.views[index].id)
   rerender('[data-angle="'+d.angle+'"]')
  }
  else if('dots' in d){const hide=b.getAttribute('aria-pressed')==='true';all('.dots').forEach(el=>el.hidden=hide);b.textContent=hide?'Show dots':'Hide dots';b.setAttribute('aria-pressed',!hide)}
