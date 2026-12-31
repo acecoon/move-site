@@ -206,6 +206,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <label for="s-what">What it is</label><input id="s-what" name="what" placeholder="Rug, lamp, side table">
 <label for="s-note">Room, size or note</label><input id="s-note" name="note">
 <p style="margin:12px 0 0"><button class="btn" type="submit">Save it</button> <span class="note" id="link-m" role="status"></span></p></form></details>
+<div id="f-later-w" hidden><h2 class="big">Saved for later</h2><p class="sub">Not picked, just worth remembering.</p><div class="list" id="f-later"></div></div>
 <details class="fold" id="rm" hidden><summary><span>Removed (<span id="rm-n"></span>)</span></summary><div class="list" id="f-removed"></div></details>
 <h2 class="big">Bought</h2><p class="sub" id="f-sub2"></p>
 <div class="list" id="f-bought"></div>
@@ -350,10 +351,15 @@ const isRemoved=n=>{const m=getL('removed');return n in m?m[n].r:(D.removed||[])
 const saveNote=(el,ok)=>p=>p.then(()=>{el.textContent=ok+(token?'':' It is saved on this device.')},()=>{el.textContent=ok+' It is saved on this device, but it could not reach your other devices. It will try again next time.'});
 $('v-furniture').addEventListener('click',e=>{const b=e.target.closest('[data-toggle]'),l=e.target.closest('[data-link]');
   if(b){const n=b.dataset.toggle,r=!isRemoved(n);saveNote($('rm-msg'),r?`${n} was removed. It's under Removed below if you want it back.`:`${n} is back on the list.`)(setL('removed',n,{r}))}
-  if(l){const v=getL('links')[l.dataset.link];if(v)setL('links',l.dataset.link,{...v,gone:!v.gone}).catch(()=>{})}});
+  if(l){const v=linksAll()[l.dataset.link];if(v)setL('links',l.dataset.link,{...v,gone:!v.gone}).catch(()=>{})}});
 $('linkf').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),link=f.get('link').trim();if(!okUrl(link)){$('link-m').textContent='Paste a link that starts with https://';return}saveNote($('link-m'),'Saved.')(setL('links','l'+Date.now(),{link,what:f.get('what').trim(),note:f.get('note').trim()}));e.target.reset()});
-function renderLinks(){const m=getL('links'),row=(k,v)=>`<div class="item"><div class="top"><span class="nm">${esc(v.what||'Saved piece')}</span></div>${v.note?`<span class="sm2">${esc(v.note)}</span>`:''}<div class="acts"><a href="${esc(v.link)}" target="_blank" rel="noopener">See it</a><button type="button" data-link="${esc(k)}">${v.gone?'Put it back':'Remove'}</button></div></div>`;
-  const all=Object.entries(m).filter(([,v])=>okUrl(v.link)).sort((a,b)=>b[0]<a[0]?-1:1);$('f-saved').innerHTML=all.filter(([,v])=>!v.gone).map(x=>row(...x)).join('');return all.filter(([,v])=>v.gone).map(x=>row(...x))}
+const linksAll=()=>({...Object.fromEntries((D.later||[]).map(v=>[v.k,v])),...getL('links')});
+function renderLinks(){const m=linksAll(),row=(k,v)=>`<div class="item"><div class="top"><span class="nm">${esc(v.what||'Saved piece')}</span></div>${v.sub?`<span class="sm2">${esc(v.sub)}</span>`:''}${v.size?`<span class="sm2">${esc(v.size)}</span>`:''}${v.note?`<span class="sm2">${esc(v.note)}</span>`:''}<div class="acts"><a href="${esc(v.link)}" target="_blank" rel="noopener">See it</a><button type="button" data-link="${esc(k)}">${v.gone?'Put it back':'Remove'}</button>${v.more?`<details data-k="${esc(k)}"><summary>Details</summary><p class="body">${esc(v.more)}</p></details>`:''}</div></div>`;
+  const all=Object.entries(m).filter(([,v])=>okUrl(v.link)).sort((a,b)=>b[0]<a[0]?-1:1);const on=all.filter(([,v])=>!v.gone),lat=on.filter(([k])=>k.startsWith('later-'));$('f-saved').innerHTML=on.filter(([k])=>!k.startsWith('later-')).map(x=>row(...x)).join('');fill('f-later',lat.map(x=>row(...x)).join(''));$('f-later-w').hidden=!lat.length;return all.filter(([,v])=>v.gone).map(x=>row(...x))}
+// used by "Add a new piece" on the floor plan
+const sameUrl=(a,b)=>{try{const x=new URL(a),y=new URL(b);return x.host===y.host&&x.pathname===y.pathname}catch(e){return false}};
+window.knownPiece=u=>{const l=Object.values(linksAll()).find(v=>(v.size||v.note)&&sameUrl(v.link,u));return l?{what:l.what,size:l.size||l.note}:null};
+window.savePiece=v=>{const m=linksAll();if(Object.entries(m).some(([,x])=>!x.gone&&sameUrl(x.link,v.link)))return;setL('links','l'+Date.now(),{link:v.link,what:v.what,note:v.note}).catch(()=>{})};
 // the floor plan editor talks to this in place of a database
 const vis=o=>({exists:!!o,metadata:{fromCache:false},data:()=>o});
 let seed=null,saveT=0,pending=null,lastAt=0;
