@@ -173,6 +173,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 @media(max-width:680px){.swipe{display:inline}}
 @media(max-width:480px){.q .go{flex-wrap:nowrap;gap:6px}.q .go button{padding:0 11px;font-size:14px;white-space:nowrap}}
 #ny-copy{display:inline;width:auto;min-height:0;margin:0}
+.nykey .x{background:linear-gradient(45deg,transparent 45%,#777 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#777 45% 55%,#d0d0d0 55%);background-color:#d0d0d0;border:1px solid #888}
 </style>
 </head>
 <body>
@@ -235,7 +236,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <div id="q-list"><p class="note">Loading the questions...</p></div>
 <h2 class="big">Going to storage</h2><p class="sub" id="s-sub"></p>
 <div class="pics" id="s-stor"><p class="note">Loading the pictures...</p></div>
-<h2 class="big">New York plan</h2><p class="sub">Tap a piece, then drag it. Orange numbers match the pictures above, and blue letters are your questions.<span class="swipe"> Swipe sideways to see the rest.</span></p>
+<h2 class="big">New York plan</h2><p class="sub">Tap a piece, then drag it. Green goes to Austin, orange to storage, and gray is not coming. Blue letters are your questions.<span class="swipe"> Swipe sideways to see the rest.</span></p>
 <div class="plan ny" id="ny-svg"><p class="note">Loading the plan...</p></div>
 <div id="ny-panel" class="nypanel"></div>
 <div id="ny-key"></div>
@@ -277,7 +278,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <p class="lead" id="mv-lead"></p>
 <div class="grid2" id="mv-addr"></div>
 <h2 class="sec">New York: what goes to storage</h2>
-<p class="lead">Orange goes to the storage unit. Everything gray goes to the Austin apartment. Spots are approximate.<span class="swipe"> Swipe sideways to see the rest.</span></p>
+<p class="lead">Orange goes to the storage unit. Green goes to the Austin apartment. Gray with an X stays behind. Spots are approximate.<span class="swipe"> Swipe sideways to see the rest.</span></p>
 <div class="plan ny" id="mv-ny"><p class="note">Loading the plan...</p></div>
 <div id="mv-nykey"></div>
 <h2 class="sec">For the storage unit</h2>
@@ -452,7 +453,7 @@ function nyItems(){const{a,p}=nyState();let n=0,q=0;const L=M.ny.items.map(i=>{c
   L.forEach(i=>{if(i.go==='storage')i.tag=++n});L.forEach(i=>{if(i.go==='ask')i.tag=String.fromCharCode(65+q++)});return L}
 const nyText=i=>[i.where,i.size,i.note].filter(Boolean).map(s=>s.replace(/\.$/,'')+'.').join(' ');
 function nySvg(L,edit){const b=M.ny.box,rank={rug:0},z=i=>(i.k==='rug'?0:i.go==='no'?1:i.go==='austin'?2:i.go==='ask'?3:4)+(i.id===nySel?.5:0);
-  const C={storage:['#c2410c','#fff'],austin:['#bdbdbd','#222'],ask:['#1f4fa8','#fff'],no:['#fff','#777']};
+  const C={storage:['#c2410c','#fff'],austin:['#7cc796','#0b2b18'],ask:['#1f4fa8','#fff'],no:['#d0d0d0','#333']};
   const shapes=L.filter(i=>i.x!=null).sort((p,q)=>z(p)-z(q)).map(i=>{const[f,t]=C[i.go],cx=i.x+i.w/2,cy=i.y+i.h/2,turn=((i.r||0)%180)!==0,W=turn?i.h:i.w,H=turn?i.w:i.h,art=i.k==='art',rug=i.k==='rug',on=edit&&i.id===nySel;
     const line=on?'stroke="#111" stroke-width="2.5"':i.go==='no'?'stroke="#999" stroke-dasharray="5 4" stroke-width="1.5"':rug?`stroke="${f}" stroke-width="2" stroke-dasharray="6 4"`:'stroke="#fff" stroke-width=".8"';
     const body=i.k==='round'?`<ellipse cx="${cx}" cy="${cy}" rx="${i.w/2}" ry="${i.h/2}" fill="${f}" ${line}/>`:`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="1.5" fill="${f}" ${rug?'fill-opacity=".15"':''} ${line} transform="rotate(${i.r||0} ${cx} ${cy})"/>`;
@@ -460,15 +461,17 @@ function nySvg(L,edit){const b=M.ny.box,rank={rug:0},z=i=>(i.k==='rug'?0:i.go===
     let lab='',tag='';const dir=cx<b[0]+b[2]*.03||W<=6&&cx<200&&cx>150||W<=6&&cx>355&&cx<400?1:-1,down=art&&H<=6;
     const T=(x,y,s,c,r,fs)=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${c}" text-anchor="middle" dominant-baseline="central"${r?` transform="rotate(-90 ${x} ${y})"`:''}>${esc(s)}</text>`;
     const tall=H>W*1.15,len=tall?H:W,thick=tall?W:H,tg=i.tag&&!rug?18:0;
-    if(art){if(!i.tag)lab=down?T(cx,i.y+11,i.label,'#666',0,7):T(cx+dir*8,cy,i.label,'#666',1,7)}
+    if(art){if(!i.tag)lab=down?T(cx,i.y+11,i.label,'#14532d',0,7):T(cx+dir*8,cy,i.label,'#14532d',1,7)}
     else if(rug)lab=T(i.x+i.w/2,i.y+i.h-9,i.label,'#a8400a',0,9);
     else{const fs=!i.label?0:Math.min(9,(len-tg-3)/(i.label.length*.56));if(fs>=5&&thick>=8)lab=T(tall?cx:cx+tg/2,tall?cy+tg/2:cy,i.label,t,tall,fs.toFixed(1))}
     if(i.tag){const x=art?(down?cx:cx+dir*9):rug?i.x+14:tall||len<30?cx:cx-len/2+11,y=art?(down?i.y+13:cy):rug?i.y+i.h-13:tall&&len>=30?cy-len/2+11:cy;tag=`<circle cx="${x}" cy="${y}" r="8" fill="${f}" stroke="#fff" stroke-width="1.5"/>`+T(x,y+.4,i.tag,'#fff',0,10).replace('<text','<text font-weight="700"')}
+    const X=i.go==='no'&&!art?`<g transform="rotate(${i.r||0} ${cx} ${cy})" stroke="#8a8a8a" stroke-width="1.5"><path d="M${i.x} ${i.y}L${i.x+i.w} ${i.y+i.h}M${i.x+i.w} ${i.y}L${i.x} ${i.y+i.h}"/></g>`:'';
+    if(i.go==='no'){const fs=Math.max(5.5,Math.min(9,(Math.max(W,H)-4)/6.2)),up=H>W*1.15&&W<60,w=fs*6.3,s='Not coming',bx=art?(down?cx:cx+dir*8):cx,by=art&&down?i.y+11:cy,v=up||art&&!down;lab=`<rect x="${bx-(v?fs*.7:w/2)}" y="${by-(v?w/2:fs*.7)}" width="${v?fs*1.4:w}" height="${v?w:fs*1.4}" rx="2" fill="#fff" stroke="#8a8a8a" stroke-width=".6"/>`+T(bx,by,s,'#333',v,+(fs*1.0).toFixed(1))}
     const hit=edit&&Math.min(W,H)<16?`<rect x="${cx-Math.max(W,18)/2}" y="${cy-Math.max(H,18)/2}" width="${Math.max(W,18)}" height="${Math.max(H,18)}" fill="transparent"/>`:'';
-    return`<g ${edit?`class="${on?'sel':''}" data-ny-id="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}, ${i.go==='ask'?'not decided':GO[i.go]}"`:''}><title>${esc(i.name)}</title>${body}${lab}${tag}${hit}</g>`}).join('');
+    return`<g ${edit?`class="${on?'sel':''}" data-ny-id="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}, ${i.go==='ask'?'not decided':GO[i.go]}"`:''}><title>${esc(i.name)}</title>${body}${X}${lab}${tag}${hit}</g>`}).join('');
   return`<svg viewBox="${b.join(' ')}" font-family="Jost,sans-serif" role="${edit?'group':'img'}" aria-label="New York apartment plan">${M.ny.walls}${shapes}</svg>`}
-const nyKey=L=>`<p class="nykey"><span><i style="background:#c2410c"></i>Storage</span><span><i style="background:#bdbdbd"></i>Austin</span>${L.some(i=>i.go==='ask')?'<span><i style="background:#1f4fa8"></i>Not decided</span>':''}<span><i style="background:#fff;border:1px dashed #888"></i>Not coming</span></p>`;
-const nyNames=L=>`<ul class="nynames">${L.filter(i=>i.tag&&i.x!=null).sort((a,b)=>(a.go==='ask')-(b.go==='ask')).map(i=>`<li><i class="${i.go}">${i.tag}</i>${esc(i.name)}</li>`).join('')}</ul>`;
+const nyKey=L=>`<p class="nykey"><span><i style="background:#c2410c"></i>Storage</span><span><i style="background:#7cc796"></i>Austin</span>${L.some(i=>i.go==='ask')?'<span><i style="background:#1f4fa8"></i>Not decided</span>':''}<span><i class="x"></i>Not coming, leave it</span></p>`;
+const nyNames=L=>`<ul class="nynames">${L.filter(i=>i.tag&&i.x!=null).sort((a,b)=>(a.go==='ask')-(b.go==='ask')).map(i=>`<li><i class="${i.go}">${i.tag}</i>${esc(i.name)}</li>`).join('')}</ul>${[['austin','Everything going to Austin']].map(([g,t])=>{const a=L.filter(i=>i.go===g&&i.x!=null);return a.length?`<details class="fold"><summary>${t} (${a.length})</summary><p class="body" style="padding:0 0 8px">${a.map(i=>esc(i.name)).join('<br>')}</p></details>`:''}).join('')}`;
 const nyPic=i=>`<div class="pic"><div class="im">${i.img?`<img src="${i.img}" alt="${esc(i.name)}" loading="lazy">`:'No photo yet'}${i.tag?`<i class="${i.go}">${i.tag}</i>`:''}</div><b>${esc(i.name)}</b>${nyText(i)?`<span>${esc(nyText(i))}</span>`:''}</div>`;
 const goBtns=i=>`<div class="go" role="group" aria-label="Where ${esc(i.name)} goes">${Object.entries(GO).map(([k,v])=>`<button type="button" data-go="${k}" data-for="${i.id}" aria-pressed="${i.go===k}">${v}</button>`).join('')}</div>`;
 function renderNy(){if(!M)return;const L=nyItems(),stor=L.filter(i=>i.go==='storage'),ask=L.filter(i=>i.go==='ask'),html=(s,h)=>{const e=$(s);if(e&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}};
