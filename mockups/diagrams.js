@@ -35,12 +35,12 @@ function diagram(type,id){
   b+=txt(330,143,'Chaise',24)+txt(187,368,'119″ sofa',23)
   b+=box(560,139,68,320,'#333532',2)+'<text transform="translate(603 345) rotate(-90)" font-family="Arial" font-size="21" fill="#fff">TV unit</text>'
   b+=box(x+3,y+4,w,h,'#c4c2be')+box(x,y,w,h,id==='water'?m:'#2c302f',2)
-  if(id!=='water')b+=box(x+8,y+8,w-16,h-16,id==='roxton'?'#999d9d':'#c2cbcb',1)
+  if(id!=='water')b+=box(x+8,y+8,w-16,h-16,id==='roxton'?'#999d9d':id==='lakiq'?'#39393b':'#c2cbcb',1)
   if(id==='roxton')for(let i=1;i<3;i++)b+=line(x+8,y+h*i/3,x+w-8,y+h*i/3,'#575858',2)
   b+=line(680,219,680,531)+line(667,219,693,219)+line(667,531,693,531)+box(641,350,82,48,'#f5f4f1')+txt(682,383,'≈78″',24)
   b+=line(430,219,430,y,accent,3)+line(430,y+h,430,531,accent,3)
   b+=txt(521,209,'≈'+margin+'″',25,accent)+txt(521,518,'≈'+margin+'″',25,accent)
-  b+=txt(397,29,products[id].name+'   /   '+length+' × '+depth+'″',24)
+  b+=txt(397,29,(id==='lakiq'?'LAKIQ lift-top':products[id].name)+'   /   '+length+' × '+depth+'″',24)
   return svg(800,604,b,products[id].name+' between the chaise and the balcony wall. About '+margin+' inches left at each end.')
  }
  if(type==='$console'){

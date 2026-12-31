@@ -30,6 +30,16 @@
     "shop": "https://sintesi.design/us/pacini-cappellini-corallo"
   },
   {
+    "id": "lakiq",
+    "title": "Lift-top coffee table",
+    "brand": "LAKIQ",
+    "room": "Living room",
+    "kind": "Dimension sketch · approximate",
+    "image": "mockups/media/lakiqLift.webp",
+    "details": "mockups/index.html#deciding/lakiq",
+    "shop": "https://www.lakiq.com/contemporary-lift-top-coffee-table-with-hidden-storage-and-drawers-s-581328.html"
+  },
+  {
     "id": "roxton",
     "title": "Roxton",
     "brand": "Eichholtz",

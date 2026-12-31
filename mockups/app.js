@@ -4,7 +4,7 @@ const byKey=k=>rooms.find(r=>r.key===k), esc=t=>String(t).replaceAll('&','&amp;'
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 3.6 12a5.65 5.65 0 0 1 8.4-7.55A5.65 5.65 0 0 1 20.4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'
 let prefs={picks:{},saved:[],angle:'Balcony'}, filter='All', query='', group='all', live, route, room, index, openKey, activePin, hideTimer
 const pickName=r=>r.key==='living'?'coffee-table':'view-'+r.key
-const choiceName=v=>({water:'waterfall',cora:'corallo',vista:'vista',roxton:'roxton'})[v.id]||v.img.replace('$','')+'-'+v.id
+const choiceName=v=>({water:'waterfall',cora:'corallo',vista:'vista',roxton:'roxton',lakiq:'lakiq'})[v.id]||v.img.replace('$','')+'-'+v.id
 function tell(slot,option){
  if(parent!==window)parent.postMessage({type:'mockup-choose',slot,option},'*')
 }
@@ -52,7 +52,7 @@ function selectRoom(){
 }
 function getView(v){
  if(!v.angles)return v
- return v.angles[prefs.angle]||v.angles[prefs.angle.endsWith('kitchen')?'Kitchen':'Balcony']||v.angles['Size study']
+ return v.angles[prefs.angle]||v.angles[prefs.angle.endsWith('kitchen')?'Kitchen':'Balcony']||v.angles.Raised||v.angles['Size study']
 }
 const custom={gear:'$drawing',rack:'rack',infinity:'infinity',lager:'lager',even:'even',kgt:'$drawing',plie2:'$drawing',plie3:'$drawing'}
 function findView(r,id){
@@ -61,11 +61,11 @@ function findView(r,id){
 }
 function thumb(v,r){
  const name=v.angles?Object.values(v.angles)[0].img:v.img
- return '<span class="thumb '+(v.angles&&name!=='$size'?'tableCrop':'')+'">'+(name.startsWith('$')?diagram(name,v.id):img(name,'',true))+'</span>'
+ return '<span class="thumb '+(v.angles&&name!=='$size'&&v.id!=='lakiq'?'tableCrop':'')+'">'+(name.startsWith('$')?diagram(name,v.id):img(name,'',true))+'</span>'
 }
 function option(v,i){
  let id=v.id,p=products[id],isTable=!!v.angles
- let caption=isTable?(id==='roxton'?'Tight fit · plan only':p.brand):v.kind
+ let caption=isTable?(id==='roxton'?'Tight fit · plan only':id==='lakiq'?'Raises to 23″':p.brand):v.kind
  return '<div class="option '+(i===index?'chosen':'')+'"><button data-choice="'+i+'" aria-pressed="'+(i===index)+'">'+thumb(v,room)+'<span><strong>'+v.label+'</strong><small>'+caption+'</small>'+(isTable?'<small>'+p.dim+'</small>':'')+'</span></button>'+shop(id,'Shop')+save(id)+'</div>'
 }
 function roomLink(r){
@@ -168,9 +168,9 @@ function routeTo(){
  if(!byKey(key)&&!['items','deciding'].includes(key))key='living'
  route=key;room=byKey(key);filter='All';query='';group='all';openKey=item&&Object.hasOwn(products,item)?item:null
  if(key==='deciding'&&!item)openKey=byKey('living').views[prefs.picks.living||0].id
- if(key==='living'&&item==='roxton'){
-   prefs.picks.living=byKey('living').views.findIndex(v=>v.id==='roxton')
-   prefs.angle='Size study'
+ if(key==='living'&&['roxton','lakiq'].includes(item)){
+   prefs.picks.living=byKey('living').views.findIndex(v=>v.id===item)
+   prefs.angle=item==='lakiq'?'Raised':'Size study'
  }
  if(room)renderRoom();else buildList()
  let tab=room?(key==='home'?'plan':'rooms'):(key==='deciding'?'decide':'items')
@@ -205,6 +205,7 @@ document.addEventListener('click',e=>{
  else if('choice' in d){
   let v=room.views[+d.choice]
   if(v.id==='roxton')prefs.angle='Size study'
+  if(v.id==='lakiq'&&prefs.angle!=='Size study'&&!v.angles[prefs.angle])prefs.angle='Raised'
   if(v.angles&&prefs.angle.startsWith('Dusk')&&!v.angles[prefs.angle])prefs.angle=prefs.angle.endsWith('kitchen')?'Kitchen':'Balcony'
   pick(room.key,+d.choice);rerender('[data-choice="'+d.choice+'"]')
   $('#announce').textContent=v.label+' · '+live.kind
