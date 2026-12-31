@@ -170,6 +170,15 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 .nypanel{padding:14px 16px;margin:10px 0;background:var(--soft);border-radius:10px}.nypanel .note{margin:0}.nyt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}.nyt label{font-size:14px;color:var(--mute)}.nyt input{display:block;width:84px;min-height:44px;box-sizing:border-box;padding:0 10px;font:16px Jost,sans-serif;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
 .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .amz{display:grid;grid-template-columns:44px 84px minmax(0,1fr);gap:0 14px;align-items:start;padding:12px 0}.task.amz>label{height:84px}.amz .ph{width:84px;height:84px;border-radius:10px;overflow:hidden;background:var(--soft);display:grid;place-items:center;text-align:center;color:var(--mute);font-size:13px}.amz .ph img{width:100%;height:100%;object-fit:cover;display:block}.amz.off .ph{opacity:.5}.amz .acts{gap:0 12px}
+.dl{padding:18px 0 20px;border-bottom:1px solid var(--line)}.dl .top{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;align-items:baseline}.dl .eta{font-weight:600}.dl .late{color:var(--redink)}
+.trk{display:flex;gap:3px;margin:12px 0 0;padding:4px;list-style:none;border:2px solid var(--line);border-radius:999px;background:var(--soft)}
+.trk li{position:relative;overflow:hidden;flex:1;min-height:38px;display:grid;place-items:center;text-align:center;padding:2px 10px;font-size:14px;line-height:1.15;font-weight:500;color:var(--mute);background:var(--bg);transform:skewX(-14deg);border-radius:3px}.trk li>span{transform:skewX(14deg);position:relative}
+.trk li:first-child{border-radius:19px 3px 3px 19px}.trk li:last-child{border-radius:3px 19px 19px 3px}
+.trk li.on,.trk li.now{background:var(--red);color:#fff;font-weight:600}.trk.all li{background:var(--green)}.trk.zero li.now{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--edge)}
+.trk:not(.all):not(.zero) li.now::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.28),transparent);transform:translateX(-100%);animation:trk 2.2s ease-in-out infinite}@keyframes trk{to{transform:translateX(100%)}}
+.dl .say{margin:8px 0 0;font-size:15px;color:var(--mute)}.dl .say a{color:var(--ink);text-underline-offset:3px;margin-left:4px;display:inline-block;padding:4px 0}.dl .say b{color:var(--ink);font-weight:600}
+@media(max-width:680px){.trk li{padding:2px;min-height:32px}.trk li .w{display:none}}@media(min-width:681px){.trk li .d{display:none}}
+.dlt{width:100%;border-collapse:collapse;font-size:15px}.dlt th{text-align:left;font-weight:600;color:var(--mute);padding:8px 10px 8px 0;border-bottom:1px solid var(--edge)}.dlt td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}.dlt td:first-child{font-weight:500}
 .swipe{display:none}.qn summary{min-height:0!important}
 @media(max-width:680px){.swipe{display:inline}}
 @media(max-width:480px){.q .go{flex-wrap:nowrap;gap:6px}.q .go button{padding:0 11px;font-size:14px;white-space:nowrap}}
@@ -180,7 +189,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <body>
 <header><h1 id="ttl">Move</h1><p id="who"></p></header>
 <nav id="nav" hidden><div class="scroll">
-<a href="#home">Today</a><a href="#layout">Layout</a><a href="#mockups" id="nav-mk" hidden>Mockups</a><a href="#furniture">Furniture</a><a href="#amazon">Amazon</a><a href="#storage">Storage</a><a href="#costs">Costs</a><a href="#movers">Movers</a><a href="#more">More</a>
+<a href="#home">Today</a><a href="#layout">Layout</a><a href="#mockups" id="nav-mk" hidden>Mockups</a><a href="#furniture">Furniture</a><a href="#deliveries">Deliveries</a><a href="#amazon">Amazon</a><a href="#storage">Storage</a><a href="#costs">Costs</a><a href="#movers">Movers</a><a href="#more">More</a>
 </div></nav>
 <main>
 <section class="view on" id="v-boot"><p class="lead" id="boot" role="status">Opening...</p><noscript><p>This site needs JavaScript turned on.</p></noscript></section>
@@ -225,10 +234,15 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <p style="margin:12px 0 0"><button class="btn" type="submit">Save it</button> <span class="note" id="link-m" role="status"></span></p></form></details>
 <div id="f-later-w" hidden><h2 class="big">Saved for later</h2><p class="sub">Not picked, just worth remembering.</p><div class="list" id="f-later"></div></div>
 <details class="fold" id="rm" hidden><summary><span>Removed (<span id="rm-n"></span>)</span></summary><div class="list" id="f-removed"></div></details>
-<h2 class="big">Bought</h2><p class="sub" id="f-sub2"></p>
+<h2 class="big">Bought</h2><p style="margin:0 0 6px"><a href="#deliveries">Track the deliveries</a></p><p class="sub" id="f-sub2"></p>
 <div class="list" id="f-bought"></div>
 <details class="fold"><summary>Movers, storage and internet</summary><div class="list" id="f-services"></div></details>
 <details class="fold"><summary>Cancelled</summary><div class="list" id="f-cancel"></div></details>
+</section>
+
+<section class="view" id="v-deliveries">
+<h2 class="big">Deliveries</h2><p class="sub" id="dl-n" role="status"></p>
+<div id="dl"><p class="note">Loading your deliveries...</p></div>
 </section>
 
 <section class="view" id="v-amazon">
@@ -454,6 +468,23 @@ function renderCosts(){
   $('c-items').innerHTML=C.items.map(i=>row(i.item,[i.cat,i.paid?'paid '+shortDate(i.paid):'',i.ref?'refundable':''].filter(Boolean).join(', '),money(i.amount))).join('');
   $('c-exp').innerHTML=(D.expected||[]).map(e=>/^[$\d]/.test(e.amount)&&e.amount.length<16?row(e.what,e.when,e.amount):row(e.what,[e.amount,e.when].filter(Boolean).join('. '))).join('');
 }
+// deliveries: a small file of its own, fetched again each time the page is opened, so it stays current without a rebuild
+const STEPS={order:['Yet to purchase','Order placed','On its way','Out for delivery','Delivered'],closet:['Design','Agreement signed','Being made','Install booked','Installed']};
+let DL=null,dlAt=0;
+function dlDates(s){if(!s)return'';const[a,b]=s.split('/'),f=(x,o)=>parseYmd(x).toLocaleDateString('en-US',o);return!b||a===b?f(a,{month:'short',day:'numeric'}):a.slice(0,7)===b.slice(0,7)?f(a,{month:'short',day:'numeric'})+' to '+parseYmd(b).getDate():f(a,{month:'short',day:'numeric'})+' to '+f(b,{month:'short',day:'numeric'})}
+const dlInfo=i=>{const S=i.steps||STEPS[i.kind]||STEPS.order,n=Math.max(0,Math.min(S.length-1,+i.stage||0)),end=n===S.length-1,late=!end&&i.eta&&i.eta.split('/').pop()<ymd(new Date())&&!i.got;return{S,n,end,late,when:i.got?`Arrived ${dlDates(i.got)}`:i.eta?(late?`Was due ${dlDates(i.eta)}`:(i.est?'About ':'')+dlDates(i.eta)):''}};
+function dlRow(i){const{S,n,end,late,when}=dlInfo(i),A=(u,l)=>okUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l}</a>`:'';
+  return`<div class="dl" id="dl-${esc(i.id)}"><div class="top"><span><span class="nm">${esc(i.name)}</span><span class="sm2">${esc(i.from||'')}</span></span>${when?`<span class="eta${late?' late':''}">${esc(when)}</span>`:''}</div>
+<ol class="trk${end?' all':n===0?' zero':''}" role="img" aria-label="Step ${n+1} of ${S.length}: ${esc(S[n])}">${S.map((s,k)=>`<li class="${k<n?'on':k===n?'now':''}"><span class="w">${esc(k<n&&s==='Yet to purchase'?'Purchased':s)}</span><span class="d">${k<n||end?'✓':k+1}</span></li>`).join('')}</ol>
+<p class="say"><b>${esc(S[n])}.</b>${n&&!end?` Next: ${esc(S[n+1].charAt(0).toLowerCase()+S[n+1].slice(1))}.`:''}${i.note?' '+esc(i.note):''} ${A(i.track,'Track the package')} ${A(i.link,'See it')}</p></div>`}
+function renderDl(){if(!DL)return;const I=DL.items.map(i=>({i,...dlInfo(i)})),by=(a,b)=>(a.i.eta||'9').localeCompare(b.i.eta||'9'),come=I.filter(x=>x.i.kind!=='closet'&&x.n>0&&!x.end&&!x.i.got).sort(by),clo=I.filter(x=>x.i.kind==='closet'&&!x.end),buy=I.filter(x=>x.i.kind!=='closet'&&x.n===0),got=I.filter(x=>x.end||x.i.got&&x.i.kind!=='closet').sort(by);
+  const next=come.find(x=>x.i.eta&&!x.late);$('dl-n').textContent=`${come.length} on the list to arrive.${next?` Next up: ${next.i.name}, ${next.when.replace(/^About/,'about')}.`:''}`;
+  const sec=(t,a)=>a.length?`<h3 style="margin:28px 0 0">${t}</h3>${a.map(x=>dlRow(x.i)).join('')}`:'';
+  const T=I.slice().sort((a,b)=>(a.i.eta||'9').localeCompare(b.i.eta||'9')||(b.n-a.n));
+  fill('dl',sec('Coming to you',come)+sec('Closets',clo)+sec('Still to buy or book',buy)+(got.length?`<details class="fold" data-k="got"><summary>Arrived (${got.length})</summary>${got.map(x=>dlRow(x.i)).join('')}</details>`:'')
+    +`<h2 class="big">All the dates</h2><table class="dlt"><thead><tr><th scope="col">Item</th><th scope="col">Ordered</th><th scope="col">Expected</th></tr></thead><tbody>${T.map(x=>`<tr><td>${esc(x.i.name)}</td><td>${x.i.ordered?esc(dlDates(x.i.ordered)):x.n>0?'Booked':'Not yet'}</td><td>${esc(x.when||'No date yet')}</td></tr>`).join('')}</tbody></table><p class="note">"About" means it's an estimate. Last updated ${esc(new Date(DL.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.</p>`)}
+async function loadDl(){if(Date.now()-dlAt<20000)return;dlAt=Date.now();try{DL=await open_(await get('data/tracker.json'),okey);renderDl()}catch(e){dlAt=0;if(!DL)$('dl').innerHTML='<p class="note">Your deliveries could not load. Check your connection and reload.</p>'}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&location.hash==='#deliveries')loadDl()});
 // the Amazon list: photos and links, loaded when the page is first opened
 let AZ=null,azLoading=false;
 const azDone=i=>!!getL('checks')[i.id]?.d;
@@ -554,13 +585,13 @@ async function loadNotes(){
   const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;
   try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length){$('add-n').textContent=a.length;box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}}catch(e){}}
 let edLoading=false;
-const VIEWS=['home','layout','mockups','furniture','amazon','storage','costs','movers','more'];
+const VIEWS=['home','layout','mockups','furniture','deliveries','amazon','storage','costs','movers','more'];
 function show(){const h=location.hash.slice(1);let v=D?(VIEWS.includes(h)?h:'home'):(M&&h!=='login'?'movers':'gate');
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('nav').hidden=!D;document.body.classList.toggle('lay',v==='layout'||v==='mockups');if(v==='mockups'&&hasMk&&!mk.src)mk.src='mockups/index.html';$('mv-own').hidden=!D;document.querySelectorAll('.own').forEach(x=>x.hidden=!D);$('tologin').hidden=!!D||v==='gate';
   $('ttl').textContent=D?'Move hub':M?'Moving information':'Move';$('who').textContent=D||M?'New York to Austin':'';
-  if(D&&v==='amazon')loadAz();
+  if(D&&v==='amazon')loadAz();if(D&&v==='deliveries')loadDl();
   if(D&&v==='layout'&&!$('ed-f').srcdoc&&!edLoading){edLoading=true;loadEditor().catch(()=>status('The floor plan could not load. Check your connection and reload.')).finally(()=>edLoading=false)}}
 async function route(){const m=/^m=([\w-]+)$/.exec(location.hash.slice(1));if(m&&m[1]!==mkey){try{await openMovers(m[1])}catch(e){$('g-msg').textContent='That link did not work. Check that the whole link was copied.'}}
   if(m&&D){show();document.querySelector('nav a[href="#movers"]').click();return}show();scrollTo(0,0)}
