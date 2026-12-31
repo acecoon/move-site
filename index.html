@@ -159,6 +159,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px;margin:12px 0}.pic .im{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--mute);font-size:14px}.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic .im i{position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;background:#e8590c;color:#fff;border:2px solid #fff;font:700 14px/24px Jost,sans-serif;text-align:center}.pic b{display:block;font-weight:600;line-height:1.3;margin-top:8px}.pic span{font-size:14px;color:var(--mute);line-height:1.35;display:block}
 @media(max-width:480px){nav .scroll{justify-content:flex-start}}
 .mklink{display:block;margin:0 0 22px;padding:14px 16px;border-radius:12px;background:var(--soft);font-weight:600}.mklink[hidden]{display:none}
+.couch{display:grid;gap:16px;margin:12px 0}.couch img{width:100%;border-radius:10px;display:block}.couch ul{margin:0;padding-left:20px}.couch li{margin:0 0 8px}@media(min-width:700px){.couch{grid-template-columns:1fr 1fr;align-items:start}}
 </style>
 </head>
 <body>
@@ -265,6 +266,8 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <h2 class="sec">For the storage unit</h2>
 <p class="lead" id="mv-unit"></p>
 <div class="pics" data-stor></div>
+<h2 class="sec">The couch goes to two places</h2>
+<div id="mv-couch" class="couch"></div>
 <h2 class="sec">Ask Abby before loading</h2>
 <div class="pics" data-ask></div>
 <div class="grid2" id="mv-lists" style="margin-top:18px"></div>
@@ -424,6 +427,7 @@ function renderMovers(M){
   const pic=p=>`<div class="pic"><div class="im">${p.img?`<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">`:'No photo yet'}${p.n?`<i>${p.n}</i>`:''}</div><b>${esc(p.name)}</b>${p.note?`<span>${esc(p.note)}</span>`:''}</div>`,all=(q,h)=>document.querySelectorAll(q).forEach(e=>e.innerHTML=h);
   all('[data-ny]',M.nyPlan);all('[data-stor]',M.storage.photos.map(pic).join(''));all('[data-ask]',M.decidePhotos.map(pic).join(''));
   $('mv-unit').textContent=$('s-unit').textContent=M.storage.where;
+  $('mv-couch').innerHTML=`<img src="${M.couch.img}" alt="The main part of the couch, which goes to Austin"><ul><li><b>Austin apartment:</b> ${esc(M.couch.austin)}</li><li><b>Storage unit:</b> ${esc(M.couch.storage)}</li><li>${esc(M.couch.ask)}</li></ul>`;
   const noPic=M.storage.photos.filter(p=>!p.img).length,rest=M.decide.filter(t=>!/^TV from|shoe and sunglasses|entry shelf|Supreme|comic/i.test(t));
   $('s-sub').textContent=`${M.storage.photos.length} things${noPic?`. ${noPic} still need a photo`:''}.`;
   $('s-more').innerHTML=rest.map(t=>`<div class="item">${esc(t)}</div>`).join('');
