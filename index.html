@@ -160,6 +160,18 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 @media(max-width:480px){nav .scroll{justify-content:flex-start}}
 .mklink{display:block;margin:0 0 22px;padding:14px 16px;border-radius:12px;background:var(--soft);font-weight:600}.mklink[hidden]{display:none}
 .couch{display:grid;gap:16px;margin:12px 0}.couch img{width:100%;border-radius:10px;display:block}.couch ul{margin:0;padding-left:20px}.couch li{margin:0 0 8px}@media(min-width:700px){.couch{grid-template-columns:1fr 1fr;align-items:start}}
+.ny{overflow-x:auto}.ny svg{min-width:640px}.ny [data-ny-id]{cursor:grab}.ny .sel,.ny .sel *{touch-action:none}.ny [data-ny-id]:focus-visible{outline:2px solid #111}
+.pic .im i.ask,.nynames i.ask{background:#1f4fa8}
+.nykey{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 8px;font-size:15px}.nykey span{display:flex;align-items:center;gap:6px}.nykey i{width:16px;height:16px;border-radius:3px;box-sizing:border-box}
+.nynames{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px;font-size:15px;line-height:1.35}.nynames li{display:flex;gap:8px}.nynames i{flex:none;width:22px;height:22px;border-radius:50%;background:#e8590c;color:#fff;font:700 13px/22px Jost,sans-serif;text-align:center}
+.q{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}.q>img,.noim{width:72px;height:72px;border-radius:8px;object-fit:cover;background:var(--soft)}.noim{display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center}.q b,.nypanel b{display:block;font-weight:600;line-height:1.3}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.go button,.nyt button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#fff;color:inherit;font:500 15px Jost,sans-serif;cursor:pointer}.go button[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+.qn summary{font-size:14px;color:var(--mute);padding:8px 0;cursor:pointer}.qn input{width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;font:16px Jost,sans-serif;border:1px solid var(--line);border-radius:8px}
+.nypanel{padding:14px 16px;margin:10px 0;background:var(--soft);border-radius:10px}.nypanel .note{margin:0}.nyt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}.nyt label{font-size:14px;color:var(--mute)}.nyt input{display:block;width:84px;min-height:44px;box-sizing:border-box;padding:0 10px;font:16px Jost,sans-serif;border:1px solid var(--line);border-radius:8px}
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.swipe{display:none}.qn summary{min-height:0!important}
+@media(max-width:680px){.swipe{display:inline}}
+@media(max-width:480px){.q .go{flex-wrap:nowrap;gap:6px}.q .go button{padding:0 11px;font-size:14px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -216,13 +228,16 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 </section>
 
 <section class="view" id="v-storage">
+<h2 class="big">Questions for you</h2><p class="sub" id="q-sub"></p>
+<p class="note" id="ny-save" role="status"></p>
+<div id="ny-off" hidden><p class="note"><a href="#more">Turn on saving</a> once to send your answers to the movers page on their own. Or <button type="button" class="lnk" id="ny-copy">copy your answers</button> and paste them to Claude. <span id="ny-cm" role="status" style="white-space:pre-wrap"></span></p></div>
+<div id="q-list"><p class="note">Loading the questions...</p></div>
 <h2 class="big">Going to storage</h2><p class="sub" id="s-sub"></p>
-<div class="pics" data-stor><p class="note">Loading the pictures...</p></div>
-<h2 class="big">You decide</h2><p class="sub">These don't have a place yet. Austin, storage or not coming?</p>
-<div class="pics" data-ask></div>
-<div class="list" id="s-more"></div>
-<h2 class="big">Where it is in New York</h2><p class="sub">Orange goes to storage. The numbers match the pictures.</p>
-<div class="plan ny" data-ny><p class="note">Loading the plan...</p></div>
+<div class="pics" id="s-stor"><p class="note">Loading the pictures...</p></div>
+<h2 class="big">New York plan</h2><p class="sub">Tap a piece, then drag it. Orange numbers match the pictures above, and blue letters are your questions.<span class="swipe"> Swipe sideways to see the rest.</span></p>
+<div class="plan ny" id="ny-svg"><p class="note">Loading the plan...</p></div>
+<div id="ny-panel" class="nypanel"></div>
+<div id="ny-key"></div>
 <details class="fold"><summary>For later: Dallas storage</summary><p class="body" style="padding:0 0 8px">3 more counter stools are in your Dallas unit. It is separate from this move. After the move, plan what to bring to Austin.</p></details>
 <details class="fold"><summary>The storage unit</summary><p class="body" id="s-unit" style="padding:0 0 8px"></p></details>
 </section>
@@ -261,15 +276,15 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <p class="lead" id="mv-lead"></p>
 <div class="grid2" id="mv-addr"></div>
 <h2 class="sec">New York: what goes to storage</h2>
-<p class="lead">Orange goes to the storage unit. Everything gray goes to the Austin apartment. Spots are approximate.</p>
-<div class="plan ny" data-ny><p class="note">Loading the plan...</p></div>
+<p class="lead">Orange goes to the storage unit. Everything gray goes to the Austin apartment. Spots are approximate.<span class="swipe"> Swipe sideways to see the rest.</span></p>
+<div class="plan ny" id="mv-ny"><p class="note">Loading the plan...</p></div>
+<div id="mv-nykey"></div>
 <h2 class="sec">For the storage unit</h2>
 <p class="lead" id="mv-unit"></p>
-<div class="pics" data-stor><p class="note">Loading the pictures...</p></div>
+<div class="pics" id="mv-stor"></div>
 <h2 class="sec">The couch goes to two places</h2>
 <div id="mv-couch" class="couch"></div>
-<h2 class="sec">Ask Abby before loading</h2>
-<div class="pics" data-ask></div>
+<div id="mv-ask-w"><h2 class="sec">Ask Abby before loading</h2><div class="pics" id="mv-ask"></div></div>
 <div class="grid2" id="mv-lists" style="margin-top:18px"></div>
 <h2 class="sec">Austin: where everything goes</h2>
 <img class="plan" data-plan alt="Floor plan with the furniture placed">
@@ -346,10 +361,10 @@ async function put(p,o,key){const body=toB64(new TextEncoder().encode(JSON.strin
 const status=t=>{$('ed-st').textContent=t};
 const queue=f=>(chain=chain.then(f,f));
 // small lists that merge entry by entry, newest change wins
-const lists={removed:'move-removed',links:'move-links',checks:'move-checks',picks:'move-picks'};
+const lists={removed:'move-removed',links:'move-links',checks:'move-checks',picks:'move-picks',answers:'move-answers',nyplan:'move-nyplan'};
 const getL=n=>{const m=local.get(lists[n],{});for(const k in m)if(typeof m[k]==='boolean')m[k]={r:m[k],at:1};return m};
 const mix=(a,b)=>{const m={...a};for(const k in b||{})if(!m[k]||(b[k].at||0)>(m[k].at||0))m[k]=b[k];return m};
-async function syncL(n,push){if(!token)return;await queue(async()=>{const remote=await pull(n+'.json'),m=mix(getL(n),remote||{});local.set(lists[n],m);if(push||(Object.keys(m).length&&JSON.stringify(m)!==JSON.stringify(mix(remote||{},{}))))await put(n+'.json',m)});n==='checks'?renderHome():n==='picks'?sendPicks():renderFurniture()}
+async function syncL(n,push){if(!token)return;await queue(async()=>{const remote=await pull(n+'.json'),m=mix(getL(n),remote||{});local.set(lists[n],m);if(push||(Object.keys(m).length&&JSON.stringify(m)!==JSON.stringify(mix(remote||{},{}))))await put(n+'.json',m)});n==='answers'||n==='nyplan'?renderNy():n==='checks'?renderHome():n==='picks'?sendPicks():renderFurniture()}
 function setL(n,k,v){const m=getL(n);m[k]={...v,at:Date.now()};local.set(lists[n],m);if(n!=='checks'&&n!=='picks')renderFurniture();return syncL(n,true)}
 const isRemoved=n=>{const m=getL('removed');return n in m?m[n].r:(D.removed||[]).includes(n)};
 const saveNote=(el,ok)=>p=>p.then(()=>{el.textContent=ok+(token?'':' It is saved on this device.')},()=>{el.textContent=ok+' It is saved on this device, but it could not reach your other devices. It will try again next time.'});
@@ -379,7 +394,7 @@ addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',async()=>{if(document.hidden)return flush();if(!D||!token)return;syncAll();if(edHtml&&!pending)try{const v=await queue(()=>pull('layout.json'));if(v&&v.savedAt>lastAt&&!pending)loadEditor()}catch(e){}});
 $('ed-mv').addEventListener('click',async()=>{const m=$('ed-st');if(!token){m.textContent='First, set up saving on all your devices.';return}m.textContent='Sending...';try{const x=$('ed-f').contentWindow.planPicture(),im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.svg);await im.decode();const c=document.createElement('canvas');c.width=x.w;c.height=x.h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,x.w,x.h);g.drawImage(im,0,0,x.w,x.h);
   const pic={plan:c.toDataURL('image/jpeg',.85),at:Date.now()};await queue(async()=>{const j=await gget('movers-plan.json');if(j)shas['movers-plan.json']=j.sha;await put('movers-plan.json',pic,b64(D.moversKey))});document.querySelectorAll('#v-movers [data-plan]').forEach(i=>i.src=pic.plan);m.textContent='Sent. Movers will see it in about 5 minutes.'}catch(e){m.textContent='That did not send. Check your connection and try again.'}});
-const syncAll=()=>Promise.allSettled([syncL('removed'),syncL('links'),syncL('checks'),syncL('picks')]);
+const syncAll=()=>Promise.allSettled([syncL('removed'),syncL('links'),syncL('checks'),syncL('picks'),syncL('answers'),syncL('nyplan')]).then(()=>{if(M&&D&&Object.keys(getL('answers')).concat(Object.keys(getL('nyplan'))).length)return shareNy().catch(()=>{})}).then(()=>M&&nySaved());
 // ChatGPT's room mockups live in mockups/. The page is sandboxed, so it can't reach saved keys; it asks us to remember picks.
 const mk=$('mk-f');let hasMk=false;
 const sendPicks=()=>{const m=getL('picks'),o={};for(const k in m)o[k]=m[k].v;mk.contentWindow?.postMessage({type:'mockup-choices',choices:o},'*')};
@@ -423,16 +438,71 @@ function renderMovers(M){
   const off=r=>/^(COI|Additional insured|Email COIs|Send the COI)/.test(r),lis=a=>`<ul>${a.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;
   const box=(t,addr,when,rules)=>`<div class="card"><h3>${esc(t)}</h3><div class="addr">${esc(addr)}</div><div class="mwhen">${esc(when)}</div>${lis(rules.filter(r=>!off(r)))}<details class="fold" style="border-bottom:0"><summary>Insurance (COI) details for your office</summary>${lis(rules.filter(off))}</details></div>`;
   $('mv-addr').innerHTML=box(M.from.label,M.from.address,M.from.dates,M.from.rules)+box(M.to.label,M.to.address,M.to.dates,M.to.rules)+(M.care||[]).map(c=>`<div class="card" style="border:2px solid var(--red)"><h3>${esc(c.label)}</h3><p style="margin:0">${esc(c.sub)}</p><ul>${c.items.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('');
-  const list=(t,sub,arr)=>`<div class="card"><h3>${esc(t)}</h3>${sub?`<p class="note" style="margin:0">${esc(sub)}</p>`:''}<ul>${arr.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
-  const pic=p=>`<div class="pic"><div class="im">${p.img?`<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">`:'No photo yet'}${p.n?`<i>${p.n}</i>`:''}</div><b>${esc(p.name)}</b>${p.note?`<span>${esc(p.note)}</span>`:''}</div>`,all=(q,h)=>document.querySelectorAll(q).forEach(e=>e.innerHTML=h);
-  all('[data-ny]',M.nyPlan);all('[data-stor]',M.storage.photos.map(pic).join(''));all('[data-ask]',M.decidePhotos.map(pic).join(''));
   $('mv-unit').textContent=$('s-unit').textContent=M.storage.where;
   $('mv-couch').innerHTML=`<img src="${M.couch.img}" alt="The main part of the couch, which goes to Austin"><ul><li><b>Austin apartment:</b> ${esc(M.couch.austin)}</li><li><b>Storage unit:</b> ${esc(M.couch.storage)}</li><li>${esc(M.couch.ask)}</li></ul>`;
-  const noPic=M.storage.photos.filter(p=>!p.img).length,rest=M.decide.filter(t=>!/^TV from|shoe and sunglasses|entry shelf|Supreme|comic/i.test(t));
-  $('s-sub').textContent=`${M.storage.photos.length} things${noPic?`. ${noPic} still need${noPic===1?"s":""} a photo`:''}.`;
-  $('s-more').innerHTML=rest.map(t=>`<div class="item">${esc(t)}</div>`).join('');
-  $('mv-lists').innerHTML=list('Also ask about','',rest)+list('Not coming to Austin','',M.notcoming);
+  renderNy();
 }
+// ---------- New York plan and storage answers ----------
+// Abby's answers and moves are small lists like the others. A copy for the movers is sealed with the movers' key.
+let nyShared=null,nySel='',nyT=0;
+const GO={austin:'Austin',storage:'Storage',no:'Not coming'};
+const nyState=()=>D?{a:getL('answers'),p:getL('nyplan')}:nyShared||{a:{},p:{}};
+function nyItems(){const{a,p}=nyState();let n=0,q=0;const L=M.ny.items.map(i=>{const x=a[i.id]||{},y=p[i.id]||{};return{...i,...(y.x!=null?{x:y.x,y:y.y,w:y.w,h:y.h,r:y.r||0}:{}),go:GO[x.go]?x.go:i.go,first:i.go,note:x.note||''}});
+  L.forEach(i=>{if(i.go==='storage')i.tag=++n});L.forEach(i=>{if(i.go==='ask')i.tag=String.fromCharCode(65+q++)});return L}
+const nyText=i=>[i.where,i.size,i.note].filter(Boolean).map(s=>s.replace(/\.$/,'')+'.').join(' ');
+function nySvg(L,edit){const b=M.ny.box,rank={rug:0},z=i=>(i.k==='rug'?0:i.go==='no'?1:i.go==='austin'?2:i.go==='ask'?3:4)+(i.id===nySel?.5:0);
+  const C={storage:['#e8590c','#fff'],austin:['#bdbdbd','#222'],ask:['#1f4fa8','#fff'],no:['#fff','#777']};
+  const shapes=L.filter(i=>i.x!=null).sort((p,q)=>z(p)-z(q)).map(i=>{const[f,t]=C[i.go],cx=i.x+i.w/2,cy=i.y+i.h/2,turn=((i.r||0)%180)!==0,W=turn?i.h:i.w,H=turn?i.w:i.h,art=i.k==='art',rug=i.k==='rug',on=edit&&i.id===nySel;
+    const line=on?'stroke="#111" stroke-width="2.5"':i.go==='no'?'stroke="#999" stroke-dasharray="5 4" stroke-width="1.5"':rug?`stroke="${f}" stroke-width="2" stroke-dasharray="6 4"`:'stroke="#fff" stroke-width=".8"';
+    const body=i.k==='round'?`<ellipse cx="${cx}" cy="${cy}" rx="${i.w/2}" ry="${i.h/2}" fill="${f}" ${line}/>`:`<rect x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="1.5" fill="${f}" ${rug?'fill-opacity=".15"':''} ${line} transform="rotate(${i.r||0} ${cx} ${cy})"/>`;
+    // names: inside when they fit, beside for things on a wall. Tags always sit on the piece.
+    let lab='',tag='';const dir=cx<b[0]+b[2]*.03||W<=6&&cx<200&&cx>150||W<=6&&cx>355&&cx<400?1:-1,down=art&&H<=6;
+    const T=(x,y,s,c,r,fs)=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${c}" text-anchor="middle" dominant-baseline="central"${r?` transform="rotate(-90 ${x} ${y})"`:''}>${esc(s)}</text>`;
+    const tall=H>W*1.15,len=tall?H:W,thick=tall?W:H,tg=i.tag&&!rug?18:0;
+    if(art){if(!i.tag)lab=down?T(cx,i.y+11,i.label,'#666',0,7):T(cx+dir*8,cy,i.label,'#666',1,7)}
+    else if(rug)lab=T(i.x+i.w/2,i.y+i.h-9,i.label,'#a8400a',0,9);
+    else{const fs=!i.label?0:Math.min(9,(len-tg-3)/(i.label.length*.56));if(fs>=5&&thick>=8)lab=T(tall?cx:cx+tg/2,tall?cy+tg/2:cy,i.label,t,tall,fs.toFixed(1))}
+    if(i.tag){const x=art?(down?cx:cx+dir*9):rug?i.x+14:tall||len<30?cx:cx-len/2+11,y=art?(down?i.y+13:cy):rug?i.y+i.h-13:tall&&len>=30?cy-len/2+11:cy;tag=`<circle cx="${x}" cy="${y}" r="8" fill="${f}" stroke="#fff" stroke-width="1.5"/>`+T(x,y+.4,i.tag,'#fff',0,10).replace('<text','<text font-weight="700"')}
+    const hit=edit&&Math.min(W,H)<16?`<rect x="${cx-Math.max(W,18)/2}" y="${cy-Math.max(H,18)/2}" width="${Math.max(W,18)}" height="${Math.max(H,18)}" fill="transparent"/>`:'';
+    return`<g ${edit?`class="${on?'sel':''}" data-ny-id="${i.id}" tabindex="0" role="button" aria-label="${esc(i.name)}, ${i.go==='ask'?'not decided':GO[i.go]}"`:''}><title>${esc(i.name)}</title>${body}${lab}${tag}${hit}</g>`}).join('');
+  return`<svg viewBox="${b.join(' ')}" font-family="Jost,sans-serif" role="${edit?'group':'img'}" aria-label="New York apartment plan">${M.ny.walls}${shapes}</svg>`}
+const nyKey=L=>`<p class="nykey"><span><i style="background:#e8590c"></i>Storage</span><span><i style="background:#bdbdbd"></i>Austin</span>${L.some(i=>i.go==='ask')?'<span><i style="background:#1f4fa8"></i>Not decided</span>':''}<span><i style="background:#fff;border:1px dashed #888"></i>Not coming</span></p>`;
+const nyNames=L=>`<ul class="nynames">${L.filter(i=>i.tag&&i.x!=null).sort((a,b)=>(a.go==='ask')-(b.go==='ask')).map(i=>`<li><i class="${i.go}">${i.tag}</i>${esc(i.name)}</li>`).join('')}</ul>`;
+const nyPic=i=>`<div class="pic"><div class="im">${i.img?`<img src="${i.img}" alt="${esc(i.name)}" loading="lazy">`:'No photo yet'}${i.tag?`<i class="${i.go}">${i.tag}</i>`:''}</div><b>${esc(i.name)}</b>${nyText(i)?`<span>${esc(nyText(i))}</span>`:''}</div>`;
+const goBtns=i=>`<div class="go" role="group" aria-label="Where ${esc(i.name)} goes">${Object.entries(GO).map(([k,v])=>`<button type="button" data-go="${k}" data-for="${i.id}" aria-pressed="${i.go===k}">${v}</button>`).join('')}</div>`;
+function renderNy(){if(!M)return;const L=nyItems(),stor=L.filter(i=>i.go==='storage'),ask=L.filter(i=>i.go==='ask'),html=(s,h)=>{const e=$(s);if(e&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}};
+  // movers: view only
+  html('mv-ny',nySvg(L,false));html('mv-nykey',nyKey(L)+nyNames(L));html('mv-stor',stor.map(nyPic).join(''));html('mv-ask',ask.map(nyPic).join(''));$('mv-ask-w').hidden=!ask.length;
+  const list=(t,arr)=>arr.length?`<div class="card"><h3>${esc(t)}</h3><ul>${arr.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:'',ch=g=>L.filter(i=>i.go===g&&i.first!==g).map(i=>i.name+(i.note?': '+i.note:''));
+  html('mv-lists',list('Also going to Austin',ch('austin'))+list('Not coming to Austin',M.notcoming.concat(ch('no'))));
+  if(!D)return;
+  const qs=L.filter(i=>i.first==='ask'),open=qs.filter(i=>i.go==='ask').length,noPic=stor.filter(i=>!i.img).length;
+  $('q-sub').textContent=open?`${open} left to answer. You can change an answer any time.`:'All answered. You can change an answer any time.';
+  html('q-list',qs.map(i=>`<div class="q">${i.img?`<img src="${i.img}" alt="">`:'<span class="noim">No photo</span>'}<div><b>${esc(i.name)}</b>${[i.where,i.size].filter(Boolean).length?`<span class="sm2">${esc([i.where,i.size].filter(Boolean).join('. '))}</span>`:''}${goBtns(i)}<details class="qn" data-k="n-${i.id}"${i.note?' open':''}><summary>Add a note for the movers</summary><input data-note="${i.id}" value="${esc(i.note)}" maxlength="200" aria-label="Note about ${esc(i.name)}"></details></div></div>`).join(''));
+  $('s-sub').textContent=`${stor.length} things${noPic?`. ${noPic} still need${noPic===1?'s':''} a photo`:''}. To change one, tap it on the plan below.`;
+  html('s-stor',stor.map(nyPic).join(''));html('ny-svg',nySvg(L,true));html('ny-key',nyKey(L)+nyNames(L));nyPanel(L);nySaved()}
+function nyPanel(L){const i=L.find(x=>x.id===nySel),el=$('ny-panel');if(!i){el.innerHTML='<p class="note">Tap a piece to see its name. Then drag it, or change where it goes.</p>';return}
+  if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  el.innerHTML=`<b>${esc(i.name)}</b><span class="sm2">${esc([i.where,i.size].filter(Boolean).join('. '))}${i.guess?`${i.where||i.size?'. ':''}Size on the plan is a guess.`:''}</span>${goBtns(i)}<div class="nyt"><label>Width <input type="number" data-dim="w" min="1" max="400" step="any" value="${i.w}"></label><label>Depth <input type="number" data-dim="h" min="1" max="400" step="any" value="${i.h}"></label><button type="button" data-nyact="turn">Turn</button>${getL('nyplan')[i.id]?.x!=null?'<button type="button" data-nyact="back">Put it back</button>':''}</div>`}
+const nySaved=()=>{$('ny-save').textContent=token?(nyT?'Saving...':'Saved. The movers page updates in about 5 minutes.'):'Saved on this device only. The movers and Claude can\'t see your answers yet.';$('ny-off').hidden=!!token};
+async function shareNy(){if(!token||!D)return;const v={a:getL('answers'),p:getL('nyplan'),at:Date.now()};await queue(async()=>{const j=await gget('movers-ny.json');if(j)shas['movers-ny.json']=j.sha;await put('movers-ny.json',v,b64(D.moversKey))})}
+function nySend(){if(!token)return nySaved();clearTimeout(nyT);nyT=setTimeout(async()=>{try{await syncL('answers',true);await syncL('nyplan',true);await shareNy();nyT=0;nySaved()}catch(e){nyT=0;$('ny-save').textContent='Saved on this device. It could not reach the movers page. It will try again with your next change.'}},1500);nySaved()}
+function nySet(n,id,v){const m=getL(n);m[id]={...m[id],...v,at:Date.now()};local.set(lists[n],m);renderNy();nySend()}
+const nyMove=(i,v)=>nySet('nyplan',i.id,{x:i.x,y:i.y,w:i.w,h:i.h,r:i.r||0,...v});
+$('v-storage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=()=>nyItems().find(x=>x.id===nySel);
+  if(b.dataset.go){const id=b.dataset.for,same=b.getAttribute('aria-pressed')==='true',base=M.ny.items.find(x=>x.id===id).go;nySet('answers',id,{go:same&&base==='ask'?'':b.dataset.go});$('v-storage').querySelector(`${b.closest('#ny-panel')?'#ny-panel':'#q-list'} [data-for="${id}"][data-go="${b.dataset.go}"]`)?.focus({preventScroll:true})}
+  else if(b.dataset.nyact==='turn'){const i=it();if(i)nyMove(i,{r:((i.r||0)+90)%360})}
+  else if(b.dataset.nyact==='back')nySet('nyplan',nySel,{x:null})
+  else if(b.id==='ny-copy'){const L=nyItems(),t=['My answers for the New York move:',...L.filter(i=>i.go!==i.first||i.note||i.first==='ask').map(i=>`${i.name}: ${GO[i.go]||'not decided'}${i.note?` (${i.note})`:''}`)].join('\n');navigator.clipboard.writeText(t).then(()=>{$('ny-cm').textContent='Copied. Paste it to Claude.'},()=>{$('ny-cm').textContent=t})}});
+$('v-storage').addEventListener('change',e=>{const t=e.target;if(t.dataset.note)nySet('answers',t.dataset.note,{note:t.value.trim()});else if(t.dataset.dim&&+t.value>=1&&+t.value<=400){const i=nyItems().find(x=>x.id===nySel);if(i)nyMove(i,{[t.dataset.dim]:+t.value})}});
+{let g=null;const box=$('ny-svg'),pt=e=>{const s=box.querySelector('svg'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]};
+  const pick=id=>{nySel=id;renderNy()};
+  box.addEventListener('pointerdown',e=>{const n=e.target.closest('[data-ny-id]');if(!n||e.button)return;const i=nyItems().find(x=>x.id===n.dataset.nyId),[x,y]=pt(e),hold=i.id!==nySel&&(e.pointerType==='touch'||i.k==='rug');g={hold,i,x,y,sx:e.clientX,sy:e.clientY,moved:false,n,id:e.pointerId}});
+  addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(!g.moved&&Math.hypot(e.clientX-g.sx,e.clientY-g.sy)<5)return;if(g.hold){g=null;return}g.moved=true;const[x,y]=pt(e),b=M.ny.box;g.dx=Math.min(b[0]+b[2]-g.i.w/2,Math.max(b[0]-g.i.w/2,g.i.x+x-g.x))-g.i.x;g.dy=Math.min(b[1]+b[3]-g.i.h/2,Math.max(b[1]-g.i.h/2,g.i.y+y-g.y))-g.i.y;g.n.setAttribute('transform',`translate(${g.dx} ${g.dy})`)});
+  addEventListener('pointerup',e=>{if(!g||e.pointerId!==g.id)return;const k=g;g=null;nySel=k.i.id;if(k.moved){box.dataset.h='';nyMove(k.i,{x:+(k.i.x+k.dx).toFixed(1),y:+(k.i.y+k.dy).toFixed(1)})}else renderNy()});
+  addEventListener('pointercancel',()=>{if(g){g.n.removeAttribute('transform');g=null}});
+  box.addEventListener('keydown',e=>{const n=e.target.closest('[data-ny-id]');if(!n)return;const id=n.dataset.nyId,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id)}else if(d){e.preventDefault();nySel=id;const i=nyItems().find(x=>x.id===id),s=e.shiftKey?12:1;nyMove(i,{x:i.x+d[0]*s,y:i.y+d[1]*s})}else return;box.querySelector(`[data-ny-id="${id}"]`)?.focus({preventScroll:true})})}
+
 function renderAll(){renderHome();renderFurniture();renderCosts();renderUpdates()}
 
 // ---------- unlocking ----------
@@ -444,8 +514,9 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s
 async function open_(blob,raw){const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},k,b64(blob.ct));return JSON.parse(new TextDecoder().decode(p))}
 async function derive(blob,pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(blob.salt),iterations:blob.iter},k,256))}
 async function openMovers(key){M=await open_(await get('data/movers.json'),b64(key));mkey=key;renderMovers(M);document.querySelectorAll('[data-plan]').forEach(i=>i.src=M.plan);
+  if(!D)load(RAW+'movers-ny.json?t='+Date.now(),10000,{cache:'no-store'}).then(j=>j&&open_(j,b64(key))).then(x=>{if(x&&x.a&&x.p){nyShared=x;renderNy()}}).catch(()=>{});
   load(RAW+'movers-plan.json?t='+Date.now(),10000,{cache:'no-store'}).then(j=>j&&open_(j,b64(key))).then(x=>{if(x&&/^data:image\/jpeg/.test(x.plan))document.querySelectorAll('[data-plan]').forEach(i=>i.src=x.plan)}).catch(()=>{})}
-async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;mkey=D.moversKey;renderAll();synced=startSync();findMockups();openMovers(D.moversKey).catch(()=>{document.querySelectorAll('[data-stor],[data-ny]').forEach(e=>e.innerHTML='<p class="note">This could not load. Check your connection and reload.</p>');$('mv-lead').textContent='This page could not load. Check your connection and reload.'});loadNotes()}
+async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;mkey=D.moversKey;renderAll();synced=startSync();findMockups();openMovers(D.moversKey).catch(()=>{['s-stor','ny-svg'].forEach(i=>$(i).innerHTML='<p class="note">This could not load. Check your connection and reload.</p>');$('mv-lead').textContent='This page could not load. Check your connection and reload.'});loadNotes()}
 async function loadNotes(){
   const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;
   try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length){$('add-n').textContent=a.length;box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}}catch(e){}}
