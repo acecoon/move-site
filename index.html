@@ -186,6 +186,8 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 .nykey .x{background:linear-gradient(45deg,transparent 45%,#777 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#777 45% 55%,#d0d0d0 55%);background-color:#d0d0d0;border:1px solid #888}
 
 .mny{filter:blur(6px);cursor:pointer;user-select:none;-webkit-user-select:none;display:inline-block;line-height:1.1}.mnyd{margin:0 0 16px}#v-home .mnyd{margin:0}.mnyd summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--mut);text-decoration:underline;font-size:15px}.mnyf label{display:block;margin:0 0 6px}.mnyf div{display:flex;gap:8px;max-width:360px}.mnyf input{flex:1;min-width:0;min-height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.dots{-webkit-text-security:disc}
+
+.azp{margin:14px 0 6px}#azp{display:flex;gap:14px;align-items:flex-start}#azp[hidden]{display:none}#azp-i{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none}#azp>div{flex:1;min-width:0}#azp label{display:block;margin:0 0 6px}#azp input,#az-new input:not([type=checkbox]){width:100%;min-height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}#az-new .sm2 a{color:inherit;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -251,6 +253,9 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <section class="view" id="v-amazon">
 <h2 class="big">Amazon list</h2><p class="sub" id="az-n" role="status"></p>
 <p class="note">Tick things off as you order them. Check the price, size and stock on Amazon first.</p>
+<div class="azp"><button type="button" class="btn" id="azp-b">Take or add a photo</button><input type="file" id="azp-f" accept="image/*" hidden>
+<form id="azp" class="panel" hidden><img id="azp-i" alt="Your photo"><div><label for="azp-n">Anything to add? (optional)</label><input id="azp-n" maxlength="300" autocomplete="off" placeholder="Size, color, how many"><p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Add with note</button><button class="btn ghost" type="button" id="azp-s">Skip</button><button class="btn ghost" type="button" id="azp-x">Cancel</button></p></div></form><p class="note" id="azp-m" role="status"></p></div>
+<div id="az-new"></div>
 <div id="az"><p class="note">Loading your list...</p></div>
 </section>
 
@@ -281,7 +286,7 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <section class="view" id="v-more">
 <h2 class="big">More</h2>
 <details class="panel" id="sync"><summary style="min-height:44px"><span>Save changes on all your devices</span></summary>
-<p style="margin:4px 0 8px">One-time setup. Until then, changes stay on the device you make them on.</p>
+<p style="margin:4px 0 8px">One-time setup. Do it on your computer, in the browser where you made your layout. Your phone then needs nothing but the site password. It covers your layout, notes, answers and Amazon photos.</p>
 <ol style="margin:0 0 10px;padding-left:1.3em"><li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=Move+site&description=Lets+the+move+site+save+changes&expires_in=90&contents=write" target="_blank" rel="noopener">this GitHub page</a>.</li><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>move-site</b>.</li><li>Under <b>Permissions</b>, check that <b>Contents</b> says <b>Read and write</b>. If it isn't there, add it.</li><li>Click <b>Generate token</b>, copy the code, and paste it here. Don't paste it in chat.</li></ol>
 <form id="tokf"><label for="tok">Code from GitHub</label><input id="tok" type="password" autocomplete="off" required placeholder="github_pat_..."><p style="margin:10px 0 0"><button class="btn" type="submit">Turn it on</button> <span class="note" id="tok-m" role="status"></span></p></form></details>
 <details class="fold" id="notes"><summary><span>Notes from ChatGPT (<span id="add-n">0</span>)</span></summary><div id="additions"></div></details>
@@ -391,11 +396,11 @@ async function put(p,o,key){const body=toB64(new TextEncoder().encode(JSON.strin
 const status=t=>{$('ed-st').textContent=t};
 const queue=f=>(chain=chain.then(f,f));
 // small lists that merge entry by entry, newest change wins
-const lists={removed:'move-removed',links:'move-links',checks:'move-checks',picks:'move-picks',answers:'move-answers',nyplan:'move-nyplan'};
+const lists={removed:'move-removed',links:'move-links',checks:'move-checks',picks:'move-picks',answers:'move-answers',nyplan:'move-nyplan',lnotes:'move-lnotes'};
 const getL=n=>{const m=local.get(lists[n],{});for(const k in m)if(typeof m[k]==='boolean')m[k]={r:m[k],at:1};return m};
 const mix=(a,b)=>{const m={...a};for(const k in b||{})if(!m[k]||(b[k].at||0)>(m[k].at||0))m[k]=b[k];return m};
-async function syncL(n,push){if(!token)return;await queue(async()=>{const remote=await pull(n+'.json'),m=mix(getL(n),remote||{});local.set(lists[n],m);if(push||(Object.keys(m).length&&JSON.stringify(m)!==JSON.stringify(mix(remote||{},{}))))await put(n+'.json',m)});n==='answers'||n==='nyplan'?renderNy():n==='checks'?(renderHome(),renderAz()):n==='picks'?sendPicks():renderFurniture()}
-function setL(n,k,v){const m=getL(n);m[k]={...v,at:Date.now()};local.set(lists[n],m);if(n!=='checks'&&n!=='picks')renderFurniture();return syncL(n,true)}
+async function syncL(n,push){if(!token)return;await queue(async()=>{const remote=await pull(n+'.json'),m=mix(getL(n),remote||{});local.set(lists[n],m);if(push||(Object.keys(m).length&&JSON.stringify(m)!==JSON.stringify(mix(remote||{},{}))))await put(n+'.json',m)});n==='answers'||n==='nyplan'?renderNy():n==='checks'?(renderHome(),renderAz()):n==='picks'?sendPicks():n==='lnotes'?$('ed-f').contentWindow?.renderNotes?.():(renderFurniture(),renderAz())}
+function setL(n,k,v){const m=getL(n);m[k]={...v,at:Date.now()};local.set(lists[n],m);if(n!=='checks'&&n!=='picks'&&n!=='lnotes')renderFurniture();return syncL(n,true)}
 const isRemoved=n=>{const m=getL('removed');return n in m?m[n].r:(D.removed||[]).includes(n)};
 const saveNote=(el,ok)=>p=>p.then(()=>{el.textContent=ok+(token?'':' It is saved on this device.')},()=>{el.textContent=ok+' It is saved on this device, but it could not reach your other devices. It will try again next time.'});
 $('v-furniture').addEventListener('click',e=>{const b=e.target.closest('[data-toggle]'),l=e.target.closest('[data-link]');
@@ -426,15 +431,17 @@ let seed=null,saveT=0,pending=null,pendAt='';
 const LK='modern2205-layout-v2',agreed=()=>local.get(LK+'-sync',null),agree=(at,saved)=>local.set(LK+'-sync',{at:String(at||0),saved});
 const addVersion=v=>queue(async()=>{const p='versions/'+v.id+'.json',body=toB64(new TextEncoder().encode(JSON.stringify(await seal({name:v.name,savedAt:v.savedAt,items:v.items})))),r=await fetch(GH+p,{method:'PUT',headers:hdr(),body:JSON.stringify({message:'Save',branch:'saves',content:body})});if(!r.ok&&r.status!==422)throw Object.assign(new Error('GitHub '+r.status),{status:r.status})}); // only ever adds: a name that is taken is left alone
 // another device saved since we last looked: keep its layout as a version before ours replaces it
-// Abby (Dec 31): the computer's layout is the one to trust. If a phone and a computer both changed it, the computer's stays and the phone's is kept as a version
+// Abby (Dec 31): the layout is edited on the computer only. Phones show the newest one, view only, with notes
 const onPhone=/Mobi|iPhone|iPad|Android/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 async function keepOther(v,at){const r=await queue(()=>pull('layout.json')),a=agreed();
-  if(onPhone&&r&&r.by==='computer'&&r.savedAt!==a?.saved&&JSON.stringify(r.items)!==JSON.stringify(v.items)){await addVersion({id:'v'+v.savedAt+'d',name:'Phone layout, before it matched the computer',savedAt:v.savedAt,items:v.items});agree(at,null);return true}
   if(r&&Array.isArray(r.items)&&r.savedAt!==a?.saved&&JSON.stringify(r.items)!==JSON.stringify(v.items)){await addVersion({id:'v'+r.savedAt+'o',name:'Other device, before this one replaced it',savedAt:r.savedAt,items:r.items});agree(a?.at,r.savedAt);$('ed-f').contentWindow?.syncVersions?.()}}
-async function flush(){clearTimeout(saveT);if(!pending||!token)return;const v=pending,at=pendAt;pending=null;status('Saving...');try{if(await keepOther(v,at)){if(!pending){await loadEditor();status('Updated to match your computer. Your phone changes are in Saved versions.')}else flush();return}await queue(()=>put('layout.json',{...v,by:onPhone?'phone':'computer'}));agree(at,v.savedAt);if(!pending)status('Saved on all your devices.');planSoon(document.hidden?0:20000)}catch(e){pending=pending||v;status('Saved on this device. It will try your other devices again with your next change.');if(e.status===401)syncOn(false)}}
+async function flush(){clearTimeout(saveT);if(!pending||!token)return;const v=pending,at=pendAt;pending=null;status('Saving...');try{await keepOther(v,at);await queue(()=>put('layout.json',{...v,by:onPhone?'phone':'computer'}));agree(at,v.savedAt);if(!pending)status('Saved on all your devices.');planSoon(document.hidden?0:20000)}catch(e){pending=pending||v;status('Saved on this device. It will try your other devices again with your next change.');if(e.status===401)syncOn(false)}}
+window.onPhone=onPhone;window.hasSync=()=>!!token;window.edStatus=t=>status(t);
 window.moveDb={doc:p=>({get:async()=>{if(p!=='layouts/current')return vis(null);await synced;let r=null;if(token)r=await queue(()=>pull('layout.json'));const v=r&&(r.savedAt||0)>=(seed.current.savedAt||0)?r:seed.current;return{...vis(v),remote:v===r}},
-  set:async v=>{if(p==='layouts/current'){if(seen===JSON.stringify(v.items))return;seen=JSON.stringify(v.items);pending=v;pendAt=localStorage.getItem(LK+'-at')||'0';status(token?'Saving...':'Saved on this device.');clearTimeout(saveT);saveT=setTimeout(flush,2500);if(!token&&!onPhone)artToAustin()}}}),
-  agreed,agree,onPhone,
+  set:async v=>{if(onPhone)return;if(p==='layouts/current'){if(seen===JSON.stringify(v.items))return;seen=JSON.stringify(v.items);pending=v;pendAt=localStorage.getItem(LK+'-at')||'0';status(token?'Saving...':'Saved on this device.');clearTimeout(saveT);saveT=setTimeout(flush,2500);if(!token&&!onPhone)artToAustin()}}}),
+  agreed,agree,
+  notes:()=>Object.entries(getL('lnotes')).filter(([,n])=>!n.gone).sort((a,b)=>b[0]>a[0]?1:-1),
+  note:(k,v)=>setL('lnotes',k,v),
   // sends versions saved on this device that aren't shared yet. Runs on every open, so one that failed is tried again
   share:async l=>{if(!token)return;const have=new Set((await queue(()=>gget('versions'))||[]).map(f=>f.name));for(const v of l)if(!seed.versions.some(s=>s.id===v.id)&&/^[\w-]+$/.test(v.id)&&!have.has(v.id+'.json'))await addVersion(v)},
   collection:()=>({get:async()=>{await synced;const out=seed.versions.map(v=>({id:v.id,data:()=>v}));if(token)try{const l=await gget('versions');(await Promise.all((l||[]).map(f=>pull('versions/'+f.name).then(v=>v&&{id:f.name.replace('.json',''),data:()=>v}).catch(()=>null)))).forEach(v=>v&&out.push(v))}catch(e){}return{docs:out}}})};
@@ -448,17 +455,20 @@ document.addEventListener('visibilitychange',async()=>{if(document.hidden){if(pe
 let planT=0;
 // art Abby placed on the Austin plan goes to Austin, so it leaves the storage list. An answer Abby gave on the Storage page always wins
 const ART_NY={'ENSŌ':'enso','WYLAND':'shark','EVERHART B&W':'woodstocks','PANDA BALL':'panda','EVERHART GREEN':'snoopy'};
-function artToAustin(){if(!M?.ny)return;let ch=0;const m=getL('answers');for(const i of local.get(LK,[])){const id=ART_NY[i.l],it=id&&M.ny.items.find(x=>x.id===id),x=m[id]||{};if(!it||it.go!=='storage'||x.go&&!x.auto)continue;const on=i.on&&!i.nyc&&!i.del&&!(i.x+i.w/2<185&&i.y+i.h/2>442); // the balcony is where art without a wall waits
+function artToAustin(){if(!M?.ny)return;let ch=0;const m=getL('answers');if(onPhone)return;for(const i of local.get(LK,[])){const id=ART_NY[i.l],it=id&&M.ny.items.find(x=>x.id===id),x=m[id]||{};if(!it||it.go!=='storage'||x.go&&!x.auto)continue;const on=i.on&&!i.nyc&&!i.del&&!(i.x+i.w/2<185&&i.y+i.h/2>442); // the balcony is where art without a wall waits
     if(on?x.go==='austin':!x.go)continue;m[id]={...x,go:on?'austin':'',auto:1,at:Date.now()};ch=1}if(ch){local.set(lists.answers,m);renderNy();nySend()}}
 const planSoon=ms=>{clearTimeout(planT);if(token)planT=setTimeout(sendPlan,ms);else if(!onPhone)artToAustin()};
-async function sendPlan(){clearTimeout(planT);const of=agreed()?.saved,w=$('ed-f').contentWindow;if(!token||!of||pending)return;artToAustin();if(local.get('move-plan-sent')===of||!w?.planPicture)return;
+async function sendPlan(){clearTimeout(planT);if(onPhone)return;const of=agreed()?.saved,w=$('ed-f').contentWindow;if(!token||!of||pending)return;artToAustin();if(local.get('move-plan-sent')===of||!w?.planPicture)return;
   try{const x=w.planPicture();if(!x)return planSoon(5000);const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.svg);await im.decode();const c=document.createElement('canvas');c.width=x.w;c.height=x.h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,x.w,x.h);g.drawImage(im,0,0,x.w,x.h);
     const pic={plan:c.toDataURL('image/jpeg',.85),at:Date.now(),of};await queue(async()=>{const n='movers-plan.json',j=await gget(n);if(j){shas[n]=j.sha;const o=await open_(JSON.parse(atob(j.content.replace(/\s/g,''))),b64(D.moversKey)).catch(()=>null);if(o?.of>=of){if(o.of>of)pic.old=1;else pic.same=1;return}}await put(n,pic,b64(D.moversKey))});
     local.set('move-plan-sent',of);if(!pic.old&&!pic.same)document.querySelectorAll('#v-movers [data-plan]').forEach(i=>i.src=pic.plan);if(!pending)status("Saved. The movers' map is up to date.")}catch(e){if(!pending)status("Saved. The movers' map will try again next time.")}}
 window.planSoon=planSoon;
-const syncOn=on=>{$('sync').hidden=$('ed-sync').hidden=on;$('ed-mv').hidden=on};
+const syncOn=on=>{$('sync').hidden=$('ed-sync').hidden=on;$('ed-mv').hidden=on||onPhone};
+if(onPhone){$('ed-mv').hidden=true;$('ed-sync').textContent='How to connect it';status("Not connected to your computer yet.")}
+// a phone left open on Layout picks up the computer's newest layout by itself
+if(onPhone)setInterval(async()=>{if(document.hidden||!token||!D||location.hash!=='#layout')return;try{const v=await queue(()=>pull('layout.json'));if(v&&v.savedAt!==agreed()?.saved)loadEditor();syncL('lnotes').catch(()=>{})}catch(e){}},45000);
 $('ed-mv').addEventListener('click',()=>status('The movers see the last map that was sent. Set up saving on all devices, and yours will reach them by itself.'));
-const syncAll=()=>Promise.allSettled([syncL('removed'),syncL('links'),syncL('checks'),syncL('picks'),syncL('answers'),syncL('nyplan')]).then(()=>{if(M&&D&&Object.keys(getL('answers')).concat(Object.keys(getL('nyplan'))).length)return shareNy().catch(()=>{})}).then(()=>M&&nySaved());
+const syncAll=()=>Promise.allSettled([syncL('removed'),syncL('links'),syncL('checks'),syncL('picks'),syncL('answers'),syncL('nyplan'),syncL('lnotes'),syncAz()]).then(()=>{if(M&&D&&Object.keys(getL('answers')).concat(Object.keys(getL('nyplan'))).length)return shareNy().catch(()=>{})}).then(()=>M&&nySaved());
 // ChatGPT's room mockups live in mockups/. The page is sandboxed, so it can't reach saved keys; it asks us to remember picks.
 const mk=$('mk-f');let hasMk=false;
 const sendPicks=()=>{const m=getL('picks'),o={};for(const k in m)o[k]=m[k].v;mk.contentWindow?.postMessage({type:'mockup-choices',choices:o},'*')};
@@ -517,11 +527,35 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&locati
 let AZ=null,azLoading=false;
 const azDone=i=>!!getL('checks')[i.id]?.d;
 const azRow=i=>`<div class="task amz${azDone(i)?' off':''}"><label><input type="checkbox" data-az="${esc(i.id)}" aria-label="Ordered: ${esc(i.name)}"${azDone(i)?' checked':''}></label><div class="ph">${/^data:image\/jpeg/.test(i.img||'')?`<img src="${i.img}" alt="">`:'No photo'}</div><div><span class="nm">${esc(i.name)}</span>${i.detail?`<span class="sm2">${esc(i.detail)}</span>`:''}${i.note?`<span class="sm2">${esc(i.note)}</span>`:''}<div class="acts">${okUrl(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${i.match==='search'?'Search Amazon':i.match==='close'?'See a similar one':'See it on Amazon'}</a>`:''}</div></div></div>`;
-function azCount(){const n=AZ.items.filter(azDone).length;$('az-n').textContent=n?`${n} ordered so far.`:'Nothing ordered yet.'}
-function renderAz(){if(!AZ)return;const mine=AZ.items.filter(i=>i.match!=='other'),other=AZ.items.filter(i=>i.match==='other'),g=k=>mine.filter(i=>i.group===k),open=[...document.querySelectorAll('#az details[open]')].map(d=>d.dataset.k),low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function azCount(){const n=AZ.items.concat(azMine.filter(i=>!isRemoved(i.id))).filter(azDone).length;$('az-n').textContent=n?`${n} ordered so far.`:'Nothing ordered yet.'}
+function renderAz(){renderAzNew();if(!AZ)return;const mine=AZ.items.filter(i=>i.match!=='other'),other=AZ.items.filter(i=>i.match==='other'),g=k=>mine.filter(i=>i.group===k),open=[...document.querySelectorAll('#az details[open]')].map(d=>d.dataset.k),low=s=>s.charAt(0).toLowerCase()+s.slice(1);
   $('az').innerHTML=AZ.groups.main.filter(k=>g(k).length).map(k=>`<h3 style="margin:26px 0 4px">${esc(k)}</h3><div class="list">${g(k).map(azRow).join('')}</div>`).join('')+Object.entries(AZ.groups.folded).filter(([k])=>g(k).length).map(([k,t])=>`<details class="fold" data-k="${esc(k)}"${open.includes(k)?' open':''}><summary>${esc(t)} (${g(k).length})</summary>${k==='shelf'?'<p class="note">Seen in your photos. Skip any you don\'t want.</p>':''}<div class="list">${g(k).map(azRow).join('')}</div></details>`).join('')+(other.length?`<p class="note" style="margin-top:18px">From other stores, so they're under <a href="#furniture">Furniture</a>: ${esc(other.map(i=>low(i.name)).join(', '))}.</p>`:'');azCount()}
 $('v-amazon').addEventListener('change',e=>{const k=e.target.dataset.az;if(!k)return;const d=e.target.checked;e.target.closest('.task').classList.toggle('off',d);setL('checks',k,{d}).catch(()=>{});azCount()});
-async function loadAz(){if(AZ||azLoading)return;azLoading=true;try{AZ=await open_(await get('data/amazon.json'),okey);renderAz()}catch(e){$('az').innerHTML='<p class="note">Your list could not load. Check your connection and reload.</p>'}finally{azLoading=false}}
+// ---- photos Abby adds from any device. Each one is saved here first, then sealed on branch saves as amazon/<id>.json.
+// Another Claude finds the link and writes amazon-links.json there. This page only reads that file.
+let azMine=[],azLinks={},azBusy=false,azImg='';
+const idb=(()=>{let d=null;const op=()=>d=d||new Promise((ok,no)=>{const r=indexedDB.open('move-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{d=null;no(r.error)}});
+  const run=async(m,f)=>{const t=(await op()).transaction('p',m),q=f(t.objectStore('p'));return new Promise((ok,no)=>{t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};return{all:()=>run('readonly',s=>s.getAll()),put:o=>run('readwrite',s=>s.put(o))}})();
+function azState(i){const L=azLinks[i.id];if(!token)return'Saved on this device. The link search starts once <a href="#more">saving on all your devices</a> is on.';if(!i.up)return'Not uploaded yet. It will try again by itself.';if(!L||L.at<i.at)return'Finding a link. It usually takes about an hour, or until morning if it is late.';return L.status==='unsure'?esc(L.note||'I could not tell what this is. Add a note with the name or brand.'):''}
+function renderAzNew(){const el=$('az-new');if(!D||el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;const L=azMine.slice().sort((a,b)=>b.id>a.id?1:-1),on=L.filter(i=>!isRemoved(i.id)),off=L.filter(i=>isRemoved(i.id));
+  const row=i=>{const k=azLinks[i.id],ok=k&&k.at>=i.at&&k.status==='found',st=azState(i),nm=k&&k.name||i.note||'New photo';return`<div class="task amz${azDone(i)?' off':''}"><label><input type="checkbox" data-az="${esc(i.id)}" aria-label="Ordered: ${esc(nm)}"${azDone(i)?' checked':''}></label><div class="ph">${/^data:image\/jpeg/.test(i.img||'')?`<img src="${i.img}" alt="">`:'No photo'}</div><div><span class="nm">${esc(nm)}</span>${ok&&k.detail?`<span class="sm2">${esc(k.detail)}</span>`:''}${i.note&&nm!==i.note?`<span class="sm2">Your note: ${esc(i.note)}</span>`:''}${ok&&k.note?`<span class="sm2">${esc(k.note)}</span>`:''}${st?`<span class="sm2">${st}</span>`:''}<div class="acts">${ok&&okUrl(k.link)?`<a href="${esc(k.link)}" target="_blank" rel="noopener noreferrer">${k.match==='search'?'Search Amazon':k.match==='close'?'See a similar one':'See it on Amazon'}</a>`:''}<button type="button" data-azr="${esc(i.id)}">Remove</button><details data-k="${esc(i.id)}"><summary>${i.note?'Change note':'Add a note'}</summary><p style="margin:6px 0"><input data-azn="${esc(i.id)}" value="${esc(i.note||'')}" maxlength="300" aria-label="Note about ${esc(nm)}"></p></details></div></div></div>`};
+  el.innerHTML=(on.length?`<h3 style="margin:22px 0 4px">Added by photo</h3><div class="list">${on.map(row).join('')}</div>`:'')+(off.length?`<details class="fold"><summary>Removed (${off.length})</summary><div class="list">${off.map(i=>`<div class="task amz"><span></span><div class="ph">${i.img?`<img src="${i.img}" alt="">`:''}</div><div><span class="nm">${esc(azLinks[i.id]?.name||i.note||'Photo')}</span><div class="acts"><button type="button" data-azr="${esc(i.id)}">Put it back</button></div></div></div>`).join('')}</div></details>`:'')}
+async function syncAz(){if(azBusy)return;azBusy=true;try{try{const l=await idb.all();for(const i of l)if(!azMine.some(x=>x.id===i.id))azMine.push(i)}catch(e){}renderAzNew();if(AZ)azCount();if(!token)return;
+    const files=(await queue(()=>gget('amazon')))||[];await Promise.all(files.filter(f=>/^amzp-\d+\.json$/.test(f.name)).map(async f=>{const id=f.name.slice(0,-5),h=azMine.find(x=>x.id===id);if(h&&(h.sha===f.sha||!h.up))return;const v=await pull('amazon/'+f.name).catch(()=>null);if(!v||v.id!==id)return;const n={...v,up:1,sha:f.sha};azMine=azMine.filter(x=>x.id!==id).concat(n);idb.put(n).catch(()=>{})}));
+    for(const i of azMine.filter(x=>!x.up)){const p='amazon/'+i.id+'.json';await queue(()=>put(p,{id:i.id,note:i.note,img:i.img,at:i.at}));i.up=1;i.sha=shas[p];idb.put(i).catch(()=>{});renderAzNew()}
+    azLinks=(await queue(()=>pull('amazon-links.json')).catch(()=>null))||azLinks}catch(e){}finally{azBusy=false;renderAzNew();if(AZ)azCount()}}
+setInterval(()=>{if(D&&token&&!document.hidden&&location.hash==='#amazon'&&azMine.some(i=>!i.up||!(azLinks[i.id]?.at>=i.at)))syncAz()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&location.hash==='#amazon')syncAz()});
+// shrinks the photo and drops its location data. Kept small enough for GitHub to hand back in one piece
+async function shrink(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();let s=1200;for(;;){const k=Math.min(1,s/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);for(const q of [.82,.7,.55]){const d=c.toDataURL('image/jpeg',q);if(d.length<520000)return d}s*=.75}}finally{URL.revokeObjectURL(u)}}
+const azClose=()=>{azImg='';$('azp').hidden=true;$('azp-b').hidden=false;$('azp-n').value='';$('azp-i').removeAttribute('src')};
+$('azp-b').addEventListener('click',()=>$('azp-f').click());
+$('azp-f').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('azp-m').textContent='Opening your photo...';try{azImg=await shrink(f);$('azp-i').src=azImg;$('azp').hidden=false;$('azp-b').hidden=true;$('azp-m').textContent=''}catch(x){$('azp-m').textContent="That photo didn't open. Try another one, or a screenshot of it."}});
+async function azPost(note){if(!azImg)return;const t=Date.now(),i={id:'amzp-'+t,note,img:azImg,at:t};azClose();azMine.push(i);let kept=true;try{await idb.put(i)}catch(e){kept=false}renderAzNew();if(AZ)azCount();$('azp-m').textContent='Added to your list.'+(kept||token?'':' This browser may not keep it after you close the page.');syncAz()}
+$('azp').addEventListener('submit',e=>{e.preventDefault();azPost($('azp-n').value.trim())});$('azp-s').addEventListener('click',()=>azPost(''));$('azp-x').addEventListener('click',()=>{azClose();$('azp-m').textContent=''});
+$('az-new').addEventListener('click',e=>{const k=e.target.dataset.azr;if(k)setL('removed',k,{r:!isRemoved(k)}).catch(()=>{}).finally(()=>AZ&&azCount())});
+$('az-new').addEventListener('change',e=>{const k=e.target.dataset.azn,i=k&&azMine.find(x=>x.id===k);if(!i)return;i.note=e.target.value.trim();i.at=Date.now();i.up=0;e.target.blur();idb.put(i).catch(()=>{});syncAz()});
+async function loadAz(){syncAz();if(AZ||azLoading)return;azLoading=true;try{AZ=await open_(await get('data/amazon.json'),okey);renderAz()}catch(e){$('az').innerHTML='<p class="note">Your list could not load. Check your connection and reload.</p>'}finally{azLoading=false}}
 function renderUpdates(){$('upd').innerHTML=(D.updates||[]).slice(0,8).map(u=>`<div class="upd"><div class="when">${esc(u.at)}</div><div>${esc(u.text)}</div></div>`).join('')}
 function renderMovers(M){
   $('mv-lead').textContent=`For the crew moving ${M.contact.name}. Questions: ${M.contact.phone} or ${M.contact.email}. Updated ${M.updated}.`;
