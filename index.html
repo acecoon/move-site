@@ -155,12 +155,15 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 .task details,.item details{margin:0}.item .top b{flex:none}
 @media(max-width:480px){#ed-bar{padding:4px 10px;gap:4px 12px}#ed-st{font-size:13px;line-height:1.3}#ed-bar .btn{white-space:nowrap}}
 @media(max-width:480px){nav.seven .scroll{justify-content:flex-start}}
+.ny{background:#fff;padding:8px}.ny svg{display:block;width:100%;height:auto}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px;margin:12px 0}.pic .im{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--mute);font-size:14px}.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic .im i{position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;background:#e8590c;color:#fff;border:2px solid #fff;font:700 14px/24px Jost,sans-serif;text-align:center}.pic b{display:block;font-weight:600;line-height:1.3;margin-top:8px}.pic span{font-size:14px;color:var(--mute);line-height:1.35;display:block}
+@media(max-width:480px){nav .scroll{justify-content:flex-start}}
 </style>
 </head>
 <body>
 <header><h1 id="ttl">Move</h1><p id="who"></p></header>
 <nav id="nav" hidden><div class="scroll">
-<a href="#home">Today</a><a href="#layout">Layout</a><a href="#mockups" id="nav-mk" hidden>Mockups</a><a href="#furniture">Furniture</a><a href="#costs">Costs</a><a href="#movers">Movers</a><a href="#more">More</a>
+<a href="#home">Today</a><a href="#layout">Layout</a><a href="#mockups" id="nav-mk" hidden>Mockups</a><a href="#furniture">Furniture</a><a href="#storage">Storage</a><a href="#costs">Costs</a><a href="#movers">Movers</a><a href="#more">More</a>
 </div></nav>
 <main>
 <section class="view on" id="v-boot"><p class="lead" id="boot" role="status">Opening...</p><noscript><p>This site needs JavaScript turned on.</p></noscript></section>
@@ -208,6 +211,17 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <details class="fold"><summary>Cancelled</summary><div class="list" id="f-cancel"></div></details>
 </section>
 
+<section class="view" id="v-storage">
+<h2 class="big">Going to storage</h2><p class="sub" id="s-sub"></p>
+<div class="pics" data-stor></div>
+<h2 class="big">You decide</h2><p class="sub">These don't have a place yet. Austin, storage or not coming?</p>
+<div class="pics" data-ask></div>
+<div class="list" id="s-more"></div>
+<h2 class="big">Where it is in New York</h2><p class="sub">Orange goes to storage. The numbers match the pictures.</p>
+<div class="plan ny" data-ny></div>
+<details class="fold"><summary>The storage unit</summary><p class="body" id="s-unit" style="padding:0 0 8px"></p></details>
+</section>
+
 <section class="view" id="v-costs">
 <h2 class="big">Costs</h2><p class="sub">Paid so far</p>
 <p class="sum" id="c-total"></p><p class="sub" id="c-sub"></p>
@@ -241,9 +255,17 @@ body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.l
 <h2 class="sec" id="mv-h">Move details</h2>
 <p class="lead" id="mv-lead"></p>
 <div class="grid2" id="mv-addr"></div>
-<h2 class="sec">Where everything goes</h2>
-<img class="plan" data-plan alt="Floor plan with the furniture placed">
+<h2 class="sec">New York: what goes to storage</h2>
+<p class="lead">Orange goes to the storage unit. Everything gray goes to the Austin apartment. Spots are approximate.</p>
+<div class="plan ny" data-ny></div>
+<h2 class="sec">For the storage unit</h2>
+<p class="lead" id="mv-unit"></p>
+<div class="pics" data-stor></div>
+<h2 class="sec">Ask Abby before loading</h2>
+<div class="pics" data-ask></div>
 <div class="grid2" id="mv-lists" style="margin-top:18px"></div>
+<h2 class="sec">Austin: where everything goes</h2>
+<img class="plan" data-plan alt="Floor plan with the furniture placed">
 </section>
 
 </main>
@@ -390,7 +412,13 @@ function renderMovers(M){
   const box=(t,addr,when,rules)=>`<div class="card"><h3>${esc(t)}</h3><div class="addr">${esc(addr)}</div><div class="mwhen">${esc(when)}</div>${lis(rules.filter(r=>!off(r)))}<details class="fold" style="border-bottom:0"><summary>Insurance (COI) details for your office</summary>${lis(rules.filter(off))}</details></div>`;
   $('mv-addr').innerHTML=box(M.from.label,M.from.address,M.from.dates,M.from.rules)+box(M.to.label,M.to.address,M.to.dates,M.to.rules)+(M.care||[]).map(c=>`<div class="card" style="border:2px solid var(--red)"><h3>${esc(c.label)}</h3><p style="margin:0">${esc(c.sub)}</p><ul>${c.items.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('');
   const list=(t,sub,arr)=>`<div class="card"><h3>${esc(t)}</h3>${sub?`<p class="note" style="margin:0">${esc(sub)}</p>`:''}<ul>${arr.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
-  $('mv-lists').innerHTML=list(M.storage.label,M.storage.where,M.storage.items)+list('Not coming to Austin','',M.notcoming)+list('Ask Abby on delivery day','Not placed yet: Abby will say where these go.',M.decide);
+  const pic=p=>`<div class="pic"><div class="im">${p.img?`<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">`:'No photo yet'}${p.n?`<i>${p.n}</i>`:''}</div><b>${esc(p.name)}</b>${p.note?`<span>${esc(p.note)}</span>`:''}</div>`,all=(q,h)=>document.querySelectorAll(q).forEach(e=>e.innerHTML=h);
+  all('[data-ny]',M.nyPlan);all('[data-stor]',M.storage.photos.map(pic).join(''));all('[data-ask]',M.decidePhotos.map(pic).join(''));
+  $('mv-unit').textContent=$('s-unit').textContent=M.storage.where;
+  const noPic=M.storage.photos.filter(p=>!p.img).length,rest=M.decide.filter(t=>!/^TV from|shoe and sunglasses|entry shelf|Supreme|comic/i.test(t));
+  $('s-sub').textContent=`${M.storage.photos.length} things${noPic?`. ${noPic} still need a photo`:''}.`;
+  $('s-more').innerHTML=rest.map(t=>`<div class="item">${esc(t)}</div>`).join('');
+  $('mv-lists').innerHTML=list('Also ask about','',rest)+list('Not coming to Austin','',M.notcoming);
 }
 function renderAll(){renderHome();renderFurniture();renderCosts();renderUpdates()}
 
@@ -409,7 +437,7 @@ async function loadNotes(){
   const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;
   try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length){$('add-n').textContent=a.length;box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}}catch(e){}}
 let edLoading=false;
-const VIEWS=['home','layout','mockups','furniture','costs','movers','more'];
+const VIEWS=['home','layout','mockups','furniture','storage','costs','movers','more'];
 function show(){const h=location.hash.slice(1);let v=D?(VIEWS.includes(h)?h:'home'):(M&&h!=='login'?'movers':'gate');
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
