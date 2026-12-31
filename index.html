@@ -390,7 +390,7 @@ window.readPicture=async(file,good)=>{const w=await ocrStart(),im=await createIm
     const mid=lines.map(l=>l.h).sort((a,b)=>a-b)[lines.length>>1]||0,t=lines.filter(l=>l.h>=mid*1.35&&l.c>60&&/^[A-Za-z][\w&'’.,()\-\u2013\u2014 ]{5,60}$/.test(l.name)&&(l.text.match(/[a-z]/gi)||[]).length>5&&!/\b(sale|shop|cart|free|dimensions?|details|overview|sizes?|specifications?|get it|order now|colou?r|qty|add|deliver\w*|standard|configured|price|stock|return\w*|choose|new furniture|v)\b/i.test(l.text)).sort((a,b)=>b.h-a.h)[0];
     const r={text:data.text,lines,title:t?t.name:''};best=best||r;if(good(data.text)){best={...r,title:r.title||best.title};break}}
   im.close();return best};
-document.addEventListener('paste',e=>{if(location.hash!=='#layout')return;const f=[...(e.clipboardData?.files||[])].find(f=>/^image\//.test(f.type));if(f){e.preventDefault();$('ed-f').contentWindow.takePicture?.(f)}});
+document.addEventListener('paste',e=>{if(location.hash!=='#layout')return;const f=[...(e.clipboardData?.files||[])].find(f=>/^image\//.test(f.type));const w=$('ed-f').contentWindow;if(f){e.preventDefault();w.takePicture?.(f)}else if(!e.target.closest?.('input,textarea'))w.pasteText?.(e.clipboardData?.getData('text')||'')});
 // the floor plan editor talks to this in place of a database
 const vis=o=>({exists:!!o,metadata:{fromCache:false},data:()=>o});
 let seed=null,saveT=0,pending=null,lastAt=0;
