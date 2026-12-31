@@ -1,0 +1,33 @@
+name: Keep the site as built
+# Puts back any site file changed by a commit that did not come from Claude.
+# data/additions.json is the one file other helpers may change.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+concurrency: protect
+jobs:
+  protect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          good=$(git log -1 --format=%H --grep='^Claude-Session: ')
+          [ -n "$good" ] || exit 0
+          git checkout "$good" -- . ':(exclude)data/additions.json'
+          if ! python3 -c "import json;assert isinstance(json.load(open('data/additions.json')),list)"; then
+            git checkout "$good" -- data/additions.json
+          fi
+          if git diff --cached --quiet; then echo "Nothing to put back."; exit 0; fi
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Put back site files"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

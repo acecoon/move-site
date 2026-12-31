@@ -118,20 +118,50 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .plan{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--line);border-radius:12px}
 [hidden]{display:none!important}
 .ol{display:inline-block;padding:6px 0;margin-right:14px}
-#ed{max-width:760px}#ed-bar{display:none}#ed-box{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:424/513;background:#fff}#ed-f{display:block;width:100%;height:100%;border:0}#ed-tap{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;cursor:pointer}
-#ed.full{position:fixed;inset:0;z-index:50;max-width:none;background:var(--bg);display:flex;flex-direction:column}#ed.full #ed-bar{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}#ed.full #ed-bar .note{flex:1}#ed.full #ed-box{flex:1;border:0;border-radius:0;aspect-ratio:auto}#ed.full #ed-tap{display:none}
+/* calm pages */
+nav a{padding:8px 13px}
+@media(max-width:480px){header{padding-bottom:2px}nav .scroll{padding:6px 8px;gap:0;justify-content:space-between}nav a{border-color:transparent;padding:8px 9px;font-size:15px}}
+.view:not(#v-movers):not(#v-layout){max-width:720px;margin:0 auto}
+h2.big{font-size:clamp(26px,5vw,34px);font-weight:700;margin:44px 0 0}.view>h2.big:first-child,#t-box h2.big{margin-top:8px}
+.sub{color:var(--mute);margin:2px 0 8px}.sub:empty,.count:empty,#rm-msg:empty{display:none}
+.count{margin:4px 0 22px;font-size:18px;color:var(--greenink);font-weight:500}
+.list>*{border-bottom:1px solid var(--line)}.list>:last-child{border-bottom:0}.list:empty{display:none}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start}
+.dated .task{grid-template-columns:74px 44px minmax(0,1fr)}
+.task .dt{padding-top:13px;font-weight:600;font-size:15px;line-height:1.35}.task .dt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.task>label{display:grid;place-items:center;width:44px;height:52px;margin:0 0 0 -11px;cursor:pointer}.dated .task>label{margin-left:-6px}
+.task input{appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--mute);border-radius:50%;background:none;cursor:pointer;padding:0;min-height:0}
+.task input:checked{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--green)}
+.task.off .nm{text-decoration:line-through;color:var(--mute)}
+.task summary,.item summary{list-style:none;cursor:pointer;margin:0;padding:0;display:block;color:inherit;font-weight:400;font-size:inherit}summary::-webkit-details-marker{display:none}
+.task .tx,.task summary{padding:13px 26px 13px 0;position:relative}
+.task summary::after,.fold>summary::after,.item summary::after,#sync>summary::after{content:"";width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.task summary::after{position:absolute;right:6px;top:19px}details[open]>summary::after{transform:rotate(225deg)!important}
+.nm{font-weight:500;font-size:18px;line-height:1.35}.sm2{display:block;color:var(--mute);font-size:15px;line-height:1.4}
+.imp{color:var(--red);font-weight:600}
+.body{color:var(--mute);font-size:15px;padding:0 0 14px;margin:0;white-space:pre-line}
+.fold{border-top:1px solid var(--line);margin:0}.fold+.fold{margin:0}.fold>summary,#sync>summary{list-style:none;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:500;font-size:17px;color:var(--ink);margin:0;padding:0 6px 0 0}
+.fold[open]{padding-bottom:16px}.list+.fold{margin-top:20px}.fold:last-of-type{border-bottom:1px solid var(--line)}
+#sync{background:var(--green2);padding:0 16px;margin:14px 0 22px;border-radius:12px}#sync[open]{padding-bottom:16px}
+.item{padding:14px 0}.item .top{display:flex;justify-content:space-between;gap:14px;align-items:baseline}.item .top b{font-weight:600;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}.acts>a,.acts>button{min-height:40px;display:inline-flex;align-items:center;font:inherit;font-size:15px;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.acts>button{color:var(--mute)}
+.item details{flex:none}.item details[open]{flex-basis:100%;order:9}.item summary{min-height:40px;display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}.item summary::after{width:6px;height:6px;margin-top:-3px}
+.lnk{display:block;padding:12px 0;color:var(--ink);font-weight:500;text-decoration:none}.lnk span{display:block;color:var(--mute);font-weight:400;font-size:15px}
+.sum{font-size:clamp(40px,10vw,60px);font-weight:700;line-height:1;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+#c-cats{margin-top:22px}
+/* layout: the floor plan fills the page, like the original */
+body.lay{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.lay header,body.lay .foot{display:none}body.lay main{flex:1;min-height:0;max-width:none;width:100%;padding:0;margin:0}body.lay #v-layout{height:100%;display:flex;flex-direction:column}
+#ed-bar{display:flex;align-items:center;gap:6px 16px;padding:6px 14px;border-bottom:1px solid var(--line)}#ed-st{flex:1}#ed-sync{color:var(--ink);display:inline-flex;align-items:center;min-height:44px}#ed-f{flex:1;width:100%;border:0;display:block}
+.task details,.item details{margin:0}.item .top b{flex:none}
+@media(max-width:480px){#ed-bar{padding:4px 10px;gap:4px 12px}#ed-st{font-size:13px;line-height:1.3}#ed-bar .btn{white-space:nowrap}}
 </style>
 </head>
 <body>
 <header><h1 id="ttl">Move</h1><p id="who"></p></header>
 <nav id="nav" hidden><div class="scroll">
-<a href="#home">Home</a><a href="#furniture">Furniture</a><a href="#costs">Costs</a><a href="#layout">Layout</a><a href="#updates">Updates</a><a href="#docs">Documents</a><a href="#movers">Movers view</a>
+<a href="#home">Today</a><a href="#layout">Layout</a><a href="#furniture">Furniture</a><a href="#costs">Costs</a><a href="#movers">Movers</a><a href="#more">More</a>
 </div></nav>
 <main>
-<details class="panel" id="sync" hidden style="margin:0 0 18px"><summary style="min-height:44px"><span>Turn on saving across your devices <span class="note">(one time)</span></span></summary>
-<p style="margin:4px 0 8px">Right now, changes you make here stay on this device. To see them on your phone and computer:</p>
-<ol style="margin:0 0 10px;padding-left:1.3em"><li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=Move+site&description=Lets+the+move+site+save+changes&expires_in=90&contents=write" target="_blank" rel="noopener">this GitHub page</a>.</li><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>move-site</b>.</li><li>Under <b>Permissions</b>, check that <b>Contents</b> says <b>Read and write</b>. If it isn't there, add it.</li><li>Click <b>Generate token</b>, copy the code, and paste it here. Don't paste it in chat.</li></ol>
-<form id="tokf"><label for="tok">Code from GitHub</label><input id="tok" type="password" autocomplete="off" required placeholder="github_pat_..."><p style="margin:10px 0 0"><button class="btn" type="submit">Turn it on</button> <span class="note" id="tok-m" role="status"></span></p></form></details>
 <section class="view" id="v-gate"><form class="panel gate" id="gate">
 <h2>Abby's pages</h2>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
@@ -140,97 +170,66 @@ td.num,th.num{text-align:right;white-space:nowrap}
 </form></section>
 
 <section class="view" id="v-home">
-<div class="today" aria-live="polite"><div class="lbl">Today</div><h2 id="t-date"></h2><div id="t-list"></div></div>
-<div class="tmr"><div class="lbl">Tomorrow</div><h2 id="m-date"></h2><div id="m-list"></div></div>
-<h2 class="sec">Coming up</h2>
-<div id="upcoming"></div>
-<h2 class="sec">Building approvals (COI)</h2>
-<p class="lead">Each building has to approve the insurance certificate before anyone can move or deliver.</p>
-<div class="grid" id="coi"></div>
-<details id="past"><summary>Earlier</summary><div id="pastlist"></div></details>
-<p class="fresh" id="fr-home"></p>
-</section>
-
-<section class="view" id="v-furniture">
-<h2 class="sec">Furniture</h2>
-<div class="tiles" id="f-tiles"></div>
-<h2 class="sec">Bought</h2>
-<div class="grid" id="f-bought"></div>
-<h2 class="sec">Movers, storage and internet</h2>
-<div class="grid" id="f-services"></div>
-<h2 class="sec">Still deciding</h2>
-<p class="note" id="rm-msg" role="status" style="margin:0 0 10px"></p>
-<div class="grid" id="f-deciding"></div>
-<details id="rm" hidden><summary>Removed (<span id="rm-n"></span>)</summary><p class="note">Nothing here is deleted. Put anything back whenever you like.</p><div class="grid" id="f-removed"></div></details>
-<h2 class="sec">Links you saved</h2>
-<div class="cols">
-<div id="f-saved"></div>
-<form class="panel" id="linkf">
-<h3>Save a piece you're looking at</h3>
-<label for="s-url">Link</label><input id="s-url" name="link" type="url" placeholder="https://" required>
-<label for="s-what">What it is</label><input id="s-what" name="what" placeholder="Rug, lamp, side table">
-<label for="s-note">Room, size or note</label><textarea id="s-note" name="note" rows="2"></textarea>
-<p style="margin:12px 0 0"><button class="btn" type="submit">Save it</button> <span class="note" id="link-m" role="status"></span></p>
-</form>
-</div>
-<details><summary>Cancelled</summary><div class="grid" id="f-cancel" style="margin-top:8px"></div></details>
-<p class="fresh" id="fr-furn"></p>
-</section>
-
-<section class="view" id="v-costs">
-<h2 class="sec">Costs</h2>
-<div class="tiles" id="c-tiles"></div>
-<h2 class="sec">Where it went</h2>
-<div id="c-cats"></div>
-<h2 class="sec">Everything paid</h2>
-<div class="scroll"><table id="c-items"></table></div>
-<h2 class="sec">Coming up, not paid yet</h2>
-<p class="lead">These aren't counted above until they're paid.</p>
-<div class="scroll"><table id="c-exp"></table></div>
-<p class="fresh" id="fr-costs"></p>
+<p class="count" id="count"></p>
+<div id="t-box"><h2 class="big">Today</h2><p class="sub" id="t-date"></p><div class="list" id="t-list"></div></div>
+<h2 class="big">Tomorrow</h2><p class="sub" id="m-date"></p><div class="list" id="m-list"></div>
+<h2 class="big">Next</h2><div class="list dated" id="soon"></div>
+<details class="fold" id="later"><summary id="later-s"></summary><div class="list dated" id="laterlist"></div></details>
+<details class="fold" id="past"><summary>Earlier days</summary><div class="list dated" id="pastlist"></div></details>
 </section>
 
 <section class="view" id="v-layout">
-<h2 class="sec">Layout</h2>
-<p class="lead">Your live floor plan. Open it to move, rotate, resize, store or add pieces. It saves as you go.</p>
-<p style="margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center"><button type="button" class="btn" id="ed-open">Edit the floor plan</button><span class="note" id="ed-st" role="status"></span></p>
-<div id="ed"><div id="ed-bar"><b>Floor plan</b><span class="note" id="ed-st2"></span><button type="button" class="btn sm" id="ed-done">Done</button></div><div id="ed-box"><iframe id="ed-f" title="Floor plan editor"></iframe><button type="button" id="ed-tap" aria-label="Edit the floor plan"></button></div></div>
-<p style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0"><button type="button" class="btn ghost" id="ed-mv">Show this layout to the movers</button><span class="note" id="ed-mvm" role="status">Movers keep seeing the last one you sent until you tap this.</span></p>
-<h2 class="sec">3D views and renders</h2>
-<p class="lead">Send renders and other visuals to Claude in chat and they get added here.</p>
-<div class="links"><a class="lk" href="https://claude.ai/artifact/L7fTcB3v5foUrMDpZi7kL6"><b>Second bedroom in 3D</b><span>PAX, shoe racks, sim rig and desk</span></a></div>
-
-<div class="gal" id="gal"></div>
+<div id="ed-bar"><span class="note" id="ed-st" role="status">Saves as you go.</span><a href="#more" class="note" id="ed-sync">Save on all devices</a><button type="button" class="btn ghost sm" id="ed-mv">Send to movers</button></div>
+<iframe id="ed-f" title="Floor plan editor"></iframe>
 </section>
 
-<section class="view" id="v-updates">
-<h2 class="sec">Updates</h2>
-<p class="lead">Notes from ChatGPT and other helpers, plus what changed.</p>
-<h2 class="sec">Added by other helpers</h2><div id="additions"></div>
-<h2 class="sec">What changed</h2>
-<div id="upd"></div>
+<section class="view" id="v-furniture">
+<h2 class="big">Still deciding</h2><p class="sub" id="f-sub1"></p>
+<p class="note" id="rm-msg" role="status"></p>
+<div class="list" id="f-deciding"></div>
+<div class="list" id="f-saved"></div>
+<details class="fold" id="addlink"><summary>Save a link to something new</summary>
+<form id="linkf"><label for="s-url">Link</label><input id="s-url" name="link" type="url" placeholder="https://" required>
+<label for="s-what">What it is</label><input id="s-what" name="what" placeholder="Rug, lamp, side table">
+<label for="s-note">Room, size or note</label><input id="s-note" name="note">
+<p style="margin:12px 0 0"><button class="btn" type="submit">Save it</button> <span class="note" id="link-m" role="status"></span></p></form></details>
+<details class="fold" id="rm" hidden><summary><span>Removed (<span id="rm-n"></span>)</span></summary><div class="list" id="f-removed"></div></details>
+<h2 class="big">Bought</h2><p class="sub" id="f-sub2"></p>
+<div class="list" id="f-bought"></div>
+<details class="fold"><summary>Movers, storage and internet</summary><div class="list" id="f-services"></div></details>
+<details class="fold"><summary>Cancelled</summary><div class="list" id="f-cancel"></div></details>
 </section>
 
-<section class="view" id="v-docs">
-<h2 class="sec">Documents</h2>
-<p class="lead">The live documents behind these pages. They're kept up to date as orders, emails and plans change.</p>
-<div class="links">
-<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_dv4p3bemmp.0"><b>Schedule</b><span>Every date, in the orders Sheet</span></a>
-<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_st82rcpw7v.0"><b>Orders</b><span>What's ordered, delivery, totals</span></a>
-<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_k25d7964v5.0"><b>Costs</b><span>Everything paid and refundable</span></a>
-<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_8cqxmngy6h.0"><b>COI and building</b><span>Insurance approvals and elevators</span></a>
-<a class="lk" href="https://claude.ai/artifact/5DeSKsCEwSHg33zywKuSce"><b>Furnishing plan and to-dos</b><span>Options, measurements, checklists</span></a>
-<a class="lk" href="https://claude.ai/artifact/QTtGrdhVXGRjz6ZkSD9zte"><b>Live floor plan</b><span>Open full screen</span></a>
-<a class="lk" href="https://claude.ai/artifact/QNLyUSrero46VG4kFmT4Uf"><b>Art plan</b><span>What hangs where</span></a>
-<a class="lk" href="https://claude.ai/artifact/HfmJWpX4EB3ZtdCMbyp8Pz"><b>Art game</b><span>Where does it hang?</span></a>
-<a class="lk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk#sheet-sht_hgt9agcbtm.0"><b>Art and walls</b><span>The Art tab of the Sheet</span></a>
-<a class="lk" href="https://claude.ai/artifact/L7fTcB3v5foUrMDpZi7kL6"><b>Second bedroom in 3D</b><span>Closet, racks, sim rig, desk</span></a>
-<a class="lk" href="https://claude.ai/artifact/JgVgDsKE1mdHUKnyLPpgdQ"><b>Old layout (set aside)</b><span>Kept as a record</span></a>
-</div>
+<section class="view" id="v-costs">
+<h2 class="big">Costs</h2><p class="sub">Paid so far</p>
+<p class="sum" id="c-total"></p><p class="sub" id="c-sub"></p>
+<div id="c-cats"></div>
+<h2 class="big">Not paid yet</h2><div class="list" id="c-exp"></div>
+<details class="fold"><summary>Everything paid</summary><div class="list" id="c-items"></div></details>
+</section>
+
+<section class="view" id="v-more">
+<h2 class="big">More</h2>
+<details class="panel" id="sync"><summary style="min-height:44px"><span>Save changes on all your devices</span></summary>
+<p style="margin:4px 0 8px">One-time setup. Until then, changes stay on the device you make them on.</p>
+<ol style="margin:0 0 10px;padding-left:1.3em"><li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=Move+site&description=Lets+the+move+site+save+changes&expires_in=90&contents=write" target="_blank" rel="noopener">this GitHub page</a>.</li><li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>move-site</b>.</li><li>Under <b>Permissions</b>, check that <b>Contents</b> says <b>Read and write</b>. If it isn't there, add it.</li><li>Click <b>Generate token</b>, copy the code, and paste it here. Don't paste it in chat.</li></ol>
+<form id="tokf"><label for="tok">Code from GitHub</label><input id="tok" type="password" autocomplete="off" required placeholder="github_pat_..."><p style="margin:10px 0 0"><button class="btn" type="submit">Turn it on</button> <span class="note" id="tok-m" role="status"></span></p></form></details>
+<details class="fold" id="notes"><summary><span>Notes from ChatGPT (<span id="add-n">0</span>)</span></summary><div id="additions"></div></details>
+<details class="fold"><summary>Building approvals</summary><p class="note">Each building approves the insurance certificate (COI) before anyone can move or deliver.</p><div class="list" id="coi"></div></details>
+<details class="fold"><summary>Art, 3D and documents</summary><div class="list">
+<a class="lnk" href="https://claude.ai/artifact/QNLyUSrero46VG4kFmT4Uf">Art plan<span>What hangs where</span></a>
+<a class="lnk" href="https://claude.ai/artifact/HfmJWpX4EB3ZtdCMbyp8Pz">Art game<span>Where does it hang?</span></a>
+<a class="lnk" href="https://claude.ai/artifact/L7fTcB3v5foUrMDpZi7kL6">Second bedroom in 3D<span>Closet, racks, sim rig, desk</span></a>
+<a class="lnk" href="https://claude.ai/artifact/G8zvQoF3QyaVjxS6ceyRBk">Orders Sheet<span>Schedule, orders and costs in full</span></a>
+<a class="lnk" href="https://claude.ai/artifact/5DeSKsCEwSHg33zywKuSce">Furnishing plan<span>Options and measurements</span></a>
+</div></details>
+<details class="fold"><summary>What changed</summary><div id="upd"></div></details>
+<p class="fresh" id="fr-home"></p>
+<p><button class="btn ghost sm" id="lock">Lock this device</button></p>
 </section>
 
 <section class="view" id="v-movers">
-<div id="mv-own" class="panel" hidden><b>This is what the movers see.</b><p class="note" style="margin:2px 0 10px">Only people with this link can open it. They can't see your other pages.</p><button class="btn sm" id="copylink">Copy the movers link</button> <span class="note" id="cl-msg"></span></div>
+<div id="mv-own" class="panel" hidden><p style="margin:0 0 10px">This is what the movers see. They can't see costs or your other pages.</p><button class="btn sm" id="copylink">Copy the movers link</button> <span class="note" id="cl-msg"></span></div>
 <h2 class="sec" id="mv-h">Move details</h2>
 <p class="lead" id="mv-lead"></p>
 <div class="grid2" id="mv-addr"></div>
@@ -240,7 +239,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 </section>
 
 </main>
-<p style="text-align:center;margin:0 0 40px"><a href="#login" id="tologin" class="note" hidden>Abby's pages</a><button class="btn ghost sm" id="lock" hidden>Lock this device</button></p>
+<p class="foot" style="text-align:center;margin:0 0 40px"><a href="#login" id="tologin" class="note" hidden>Abby's pages</a></p>
 <script>{
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -268,23 +267,35 @@ function coiRows(){return rows(D.tabs.coi).map(r=>({when:cv(r[0]),what:cv(r[1]),
 function costs(){const raw=D.tabs.costs||{};const keys=Object.keys(raw).map(Number).sort((a,b)=>a-b);let hdr=keys.find(k=>cv(raw[k]?.[0])==='Item'&&/categ/i.test(cv(raw[k]?.[1])));const sum=[],items=[];for(const k of keys){const r=raw[k];if(!Array.isArray(r))continue;if(hdr==null||k<hdr){if(cv(r[0]))sum.push({label:cv(r[0]),n:cnum(r[1]),shown:cv(r[1])})}else if(k>hdr&&cv(r[0])){items.push({item:cv(r[0]),cat:cv(r[1]),paid:r[2],amount:cnum(r[3]),ref:r[4]===true||cv(r[4])==='Yes',notes:cv(r[5])})}}return{sum,items}}
 
 // ---------- render ----------
-function itemHTML(x,showDate){const done=/done/i.test(x.status);return`<div class="it${done?' done':''}"><div class="h"><span class="n">${esc(x.what)}</span>${badge(x.status)}</div><div class="h">${x.time?`<span class="t">${esc(x.time)}</span>`:''}${x.where?`<span class="w">${esc(x.where)}</span>`:''}</div>${x.prep?`<div class="p">${esc(x.prep)}</div>`:''}</div>`}
-function fresh(){return `From your orders Sheet, as of ${new Date(D.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`}
+const short=s=>s.replace(/^very important:\s*/i,'').replace(/\s*\([^()]*\)\s*$/,'').replace(/^./,c=>c.toUpperCase());
+// re-render without closing what is open
+function fill(id,html){const el=$(id),open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.k);el.innerHTML=html;el.querySelectorAll('details').forEach(d=>{if(d.dataset.k&&open.includes(d.dataset.k))d.open=true})}
+const tkey=x=>x.dtext+'|'+x.what;
+const isDone=x=>{const c=getL('checks')[tkey(x)];return c?c.d:/done/i.test(x.status)};
+function taskHTML(x,dated){const n=short(x.what),imp=/^very important/i.test(x.what),k=esc(tkey(x)),done=isDone(x);
+  const small=x.time?`<span class="sm2">${imp?'<span class="imp">Very important.</span> ':''}${esc(x.time)}</span>`:imp?'<span class="sm2 imp">Very important</span>':'';
+  const extra=[/\([^()]*\)\s*$/.test(x.what)?x.what:'',x.where,x.prep,/wait|not booked/i.test(x.status)?'Status: '+x.status.toLowerCase()+'.':''].filter(Boolean).join('\n');
+  const head=`<span class="nm">${esc(n)}</span>${small}`;
+  return`<div class="task${done?' off':''}">${dated?`<div class="dt">${dated.first?`${esc(shortDate(x.date)||'Later')}<small>${x.date?esc(parseYmd(x.date).toLocaleDateString('en-US',{weekday:'short'})):''}</small>`:''}</div>`:''}<label><input type="checkbox" data-check="${k}" aria-label="Done: ${esc(n)}"${done?' checked':''}></label>${extra?`<details data-k="${k}"><summary>${head}</summary><p class="body">${esc(extra)}</p></details>`:`<div class="tx">${head}</div>`}</div>`}
+const datedHTML=a=>a.map((x,i)=>taskHTML(x,{first:!i||a[i-1].date!==x.date})).join('');
+function fresh(){return `Schedule and orders as of ${new Date(D.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`}
+let homeDay='';
 function renderHome(){
-  const now=new Date(),t=ymd(now),tm=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
-  const S=schedule();
+  const now=new Date(),day=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n)),t=day(0),tm=day(1),wk=day(7),S=schedule();homeDay=t;
   $('t-date').textContent=longDate(t);$('m-date').textContent=longDate(tm);
-  const tod=S.filter(x=>x.date===t),tmr=S.filter(x=>x.date===tm);
-  $('t-list').innerHTML=tod.length?tod.map(x=>itemHTML(x)).join(''):'<div class="empty">Nothing on the schedule today.</div>';
-  $('m-list').innerHTML=tmr.length?tmr.map(x=>itemHTML(x)).join(''):'<div class="it"><span class="w">Nothing on the schedule tomorrow.</span></div>';
-  const up=S.filter(x=>x.date&&x.date>tm),groups=[];for(const x of up){let g=groups.find(g=>g.d===x.date);if(!g)groups.push(g={d:x.date,items:[]});g.items.push(x)}
-  const undated=S.filter(x=>!x.date);
-  $('upcoming').innerHTML=groups.map(g=>{const days=Math.round((parseYmd(g.d)-parseYmd(t))/864e5);return`<div class="day"><div><div class="d">${esc(md(g.d))}</div><div class="wd">${esc(wd(g.d))} · in ${days} days</div></div><div>${g.items.map(x=>itemHTML(x)).join('')}</div></div>`}).join('')+(undated.length?`<div class="day"><div><div class="d">Date to be set</div></div><div>${undated.map(x=>itemHTML(x)).join('')}</div></div>`:'')||'<p class="note">Nothing else on the schedule.</p>';
-  const past=S.filter(x=>x.date&&x.date<t);$('past').hidden=!past.length;
-  $('pastlist').innerHTML=past.map(x=>`<div class="day"><div><div class="d" style="font-size:22px">${esc(md(x.date))}</div></div><div>${itemHTML(x)}</div></div>`).join('');
-  $('coi').innerHTML=coiRows().map(c=>`<div class="card"><div class="h" style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>${esc(c.what)}</h3>${badge(c.status)}</div><div class="meta">${esc(c.when)} · ${esc(c.bldg)}</div>${c.elev?`<div class="row"><span><b>Elevator and dock:</b> ${esc(c.elev)}</span></div>`:''}${c.next?`<details><summary>Next step</summary><p class="nt">${esc(c.next)}</p></details>`:''}</div>`).join('');
+  const p=S.find(x=>x.date>=t&&/pack-out/i.test(x.what)),q=S.find(x=>x.date>=t&&/movers deliver/i.test(x.what)),c=p||q,n=c?Math.round((parseYmd(c.date)-parseYmd(t))/864e5):0;
+  $('count').textContent=c?(n?`${n} day${n>1?'s':''} until the movers ${p?'come':'can start delivering'}.`:p?'The movers come today.':'The movers can deliver from today.'):'';
+  const none=s=>`<p class="note" style="padding:8px 0">${s}</p>`;
+  fill('t-list',S.filter(x=>x.date===t).map(x=>taskHTML(x)).join('')||none('Nothing today.'));
+  fill('m-list',S.filter(x=>x.date===tm).map(x=>taskHTML(x)).join('')||none('Nothing tomorrow.'));
+  const soon=S.filter(x=>x.date>tm&&x.date<=wk),later=S.filter(x=>x.date>wk||!x.date),past=S.filter(x=>x.date&&x.date<t);
+  fill('soon',datedHTML(soon)||none('Nothing in the next week.'));
+  $('later').hidden=!later.length;$('later-s').textContent=`After ${md(wk)} (${later.length})`;fill('laterlist',datedHTML(later));
+  $('past').hidden=!past.length;fill('pastlist',datedHTML(past));
+  fill('coi',coiRows().map(c=>`<div class="item"><div class="top"><span class="nm">${esc(short(c.what))}</span>${badge(c.status)}</div><span class="sm2">${esc(c.when)}</span><div class="acts"><details data-k="${esc(c.what)}"><summary>Next step</summary><p class="body">${esc([c.next,c.elev&&'Elevator and dock: '+c.elev].filter(Boolean).join('\n'))}</p></details></div></div>`).join(''));
   $('fr-home').textContent=fresh();
 }
+$('v-home').addEventListener('change',e=>{const k=e.target.dataset.check;if(k==null)return;const d=e.target.checked;e.target.closest('.task').classList.toggle('off',d);setL('checks',k,{d}).catch(()=>{})});
 // ---------- saves: on this device, and encrypted in Abby's GitHub (branch "saves") once a code is added ----------
 const GH='https://api.github.com/repos/acecoon/move-site/contents/',RAW='https://raw.githubusercontent.com/acecoon/move-site/saves/';
 let okey=null,token=null,shas={},chain=Promise.resolve();
@@ -295,72 +306,72 @@ const hdr=()=>({Authorization:'Bearer '+token,Accept:'application/vnd.github+jso
 async function gget(p){const r=await fetch(GH+p+'?ref=saves&t='+Date.now(),{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});return r.json()}
 async function pull(p){const j=await gget(p);if(!j){delete shas[p];return null}shas[p]=j.sha;return open_(JSON.parse(atob(j.content.replace(/\s/g,''))),okey)}
 async function put(p,o,key){const body=toB64(new TextEncoder().encode(JSON.stringify(await seal(o,key))));for(let i=0;i<3;i++){const r=await fetch(GH+p,{method:'PUT',headers:hdr(),body:JSON.stringify({message:'Save',branch:'saves',content:body,...(shas[p]?{sha:shas[p]}:{})})});if(r.ok){shas[p]=(await r.json()).content.sha;return}if(r.status!==409&&r.status!==422)throw Object.assign(new Error('GitHub '+r.status),{status:r.status});const j=await gget(p);if(j)shas[p]=j.sha;else delete shas[p]}throw new Error('busy')}
-const status=t=>{$('ed-st').textContent=$('ed-st2').textContent=t};
+const status=t=>{$('ed-st').textContent=t};
 const queue=f=>(chain=chain.then(f,f));
 // small lists that merge entry by entry, newest change wins
-const lists={removed:'move-removed',links:'move-links'};
+const lists={removed:'move-removed',links:'move-links',checks:'move-checks'};
 const getL=n=>{const m=local.get(lists[n],{});for(const k in m)if(typeof m[k]==='boolean')m[k]={r:m[k],at:1};return m};
 const mix=(a,b)=>{const m={...a};for(const k in b||{})if(!m[k]||(b[k].at||0)>(m[k].at||0))m[k]=b[k];return m};
-async function syncL(n,push){if(!token)return;await queue(async()=>{const remote=await pull(n+'.json'),m=mix(getL(n),remote||{});local.set(lists[n],m);if(push||(Object.keys(m).length&&JSON.stringify(m)!==JSON.stringify(mix(remote||{},{}))))await put(n+'.json',m)});renderFurniture()}
-function setL(n,k,v){const m=getL(n);m[k]={...v,at:Date.now()};local.set(lists[n],m);renderFurniture();return syncL(n,true)}
+async function syncL(n,push){if(!token)return;await queue(async()=>{const remote=await pull(n+'.json'),m=mix(getL(n),remote||{});local.set(lists[n],m);if(push||(Object.keys(m).length&&JSON.stringify(m)!==JSON.stringify(mix(remote||{},{}))))await put(n+'.json',m)});n==='checks'?renderHome():renderFurniture()}
+function setL(n,k,v){const m=getL(n);m[k]={...v,at:Date.now()};local.set(lists[n],m);if(n!=='checks')renderFurniture();return syncL(n,true)}
 const isRemoved=n=>{const m=getL('removed');return n in m?m[n].r:(D.removed||[]).includes(n)};
 const saveNote=(el,ok)=>p=>p.then(()=>{el.textContent=ok+(token?'':' It is saved on this device.')},()=>{el.textContent=ok+' It is saved on this device, but it could not reach your other devices. It will try again next time.'});
 $('v-furniture').addEventListener('click',e=>{const b=e.target.closest('[data-toggle]'),l=e.target.closest('[data-link]');
   if(b){const n=b.dataset.toggle,r=!isRemoved(n);saveNote($('rm-msg'),r?`${n} was removed. It's under Removed below if you want it back.`:`${n} is back on the list.`)(setL('removed',n,{r}))}
   if(l){const v=getL('links')[l.dataset.link];if(v)setL('links',l.dataset.link,{...v,gone:!v.gone}).catch(()=>{})}});
 $('linkf').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),link=f.get('link').trim();if(!okUrl(link)){$('link-m').textContent='Paste a link that starts with https://';return}saveNote($('link-m'),'Saved.')(setL('links','l'+Date.now(),{link,what:f.get('what').trim(),note:f.get('note').trim()}));e.target.reset()});
-function renderLinks(){const m=getL('links'),row=(k,v)=>`<div class="req"><b>${esc(v.what||'Saved piece')}</b>${v.note?`<span>${esc(v.note)}</span> `:''}<a href="${esc(v.link)}" target="_blank" rel="noopener">See it</a> <button type="button" class="btn ghost sm" data-link="${esc(k)}" style="margin-left:10px">${v.gone?'Put it back':'Remove'}</button></div>`;
-  const all=Object.entries(m).filter(([,v])=>okUrl(v.link)).sort((a,b)=>b[0]<a[0]?-1:1),on=all.filter(([,v])=>!v.gone),off=all.filter(([,v])=>v.gone);
-  $('f-saved').innerHTML=(on.map(x=>row(...x)).join('')||'<p class="note">Nothing saved yet.</p>')+(off.length?`<details><summary>Removed links (${off.length})</summary>${off.map(x=>row(...x)).join('')}</details>`:'')}
+function renderLinks(){const m=getL('links'),row=(k,v)=>`<div class="item"><div class="top"><span class="nm">${esc(v.what||'Saved piece')}</span></div>${v.note?`<span class="sm2">${esc(v.note)}</span>`:''}<div class="acts"><a href="${esc(v.link)}" target="_blank" rel="noopener">See it</a><button type="button" data-link="${esc(k)}">${v.gone?'Put it back':'Remove'}</button></div></div>`;
+  const all=Object.entries(m).filter(([,v])=>okUrl(v.link)).sort((a,b)=>b[0]<a[0]?-1:1);$('f-saved').innerHTML=all.filter(([,v])=>!v.gone).map(x=>row(...x)).join('');return all.filter(([,v])=>v.gone).map(x=>row(...x))}
 // the floor plan editor talks to this in place of a database
 const vis=o=>({exists:!!o,metadata:{fromCache:false},data:()=>o});
-let seed=null,saveT=0,pending=null;
+let seed=null,saveT=0,pending=null,lastAt=0;
 async function flush(){clearTimeout(saveT);if(!pending||!token)return;const v=pending;pending=null;status('Saving...');try{await queue(()=>put('layout.json',v));if(!pending)status('Saved on all your devices.')}catch(e){pending=pending||v;status('Saved on this device. It will try your other devices again with your next change.')}}
-window.moveDb={doc:p=>({get:async()=>{if(p!=='layouts/current')return vis(null);let r=null;if(token)r=await queue(()=>pull('layout.json'));return vis(r&&(r.savedAt||0)>=(seed.current.savedAt||0)?r:seed.current)},
-  set:async v=>{if(p==='layouts/current'){if(seen===JSON.stringify(v.items))return;seen=JSON.stringify(v.items);pending=v;status(token?'Saving...':'Saved on this device.');clearTimeout(saveT);saveT=setTimeout(flush,2500)}else if(token)await queue(()=>put(p+'.json',v)).catch(()=>{})}}),
+window.moveDb={doc:p=>({get:async()=>{if(p!=='layouts/current')return vis(null);let r=null;if(token)r=await queue(()=>pull('layout.json'));const v=r&&(r.savedAt||0)>=(seed.current.savedAt||0)?r:seed.current;lastAt=Math.max(lastAt,v.savedAt||0);return vis(v)},
+  set:async v=>{if(p==='layouts/current'){if(seen===JSON.stringify(v.items))return;seen=JSON.stringify(v.items);pending=v;lastAt=v.savedAt;status(token?'Saving...':'Saved on this device.');clearTimeout(saveT);saveT=setTimeout(flush,2500)}else if(token)await queue(()=>put(p+'.json',v)).catch(()=>{})}}),
   collection:()=>({get:async()=>{const out=seed.versions.map(v=>({id:v.id,data:()=>v}));if(token)try{const l=await gget('versions');for(const f of l||[]){const v=await pull('versions/'+f.name).catch(()=>null);if(v)out.push({id:f.name.replace('.json',''),data:()=>v})}}catch(e){}return{docs:out}}})};
 let seen='',edHtml=null;
 async function loadEditor(){const f=$('ed-f');if(!edHtml){const x=await open_(await get('data/editor.json'),okey);seed=x.seed;edHtml=x.html}
-  seen='';f.onload=()=>{const d=f.contentDocument;if(d&&d.body)d.body.classList.toggle('pv',!$('ed').classList.contains('full'))};f.srcdoc=edHtml.replace('<body>','<body class="pv">')}
-const full=on=>{$('ed').classList.toggle('full',on);document.body.style.overflow=on?'hidden':'';const b=$('ed-f').contentDocument?.body;if(b)b.classList.toggle('pv',!on);(on?$('ed-done'):$('ed-open')).focus();if(!on)flush()};
-$('ed-open').addEventListener('click',()=>full(true));$('ed-tap').addEventListener('click',()=>full(true));$('ed-done').addEventListener('click',()=>full(false));
-addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if(D&&token&&!pending&&!$('ed').classList.contains('full')){syncAll();if(edHtml)loadEditor()}});
-$('ed-mv').addEventListener('click',async()=>{const m=$('ed-mvm');if(!token){m.textContent='Turn on saving across your devices first (at the top of this page).';return}m.textContent='Sending...';try{const x=$('ed-f').contentWindow.planPicture(),im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.svg);await im.decode();const c=document.createElement('canvas');c.width=x.w;c.height=x.h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,x.w,x.h);g.drawImage(im,0,0,x.w,x.h);
-  const pic={plan:c.toDataURL('image/jpeg',.85),at:Date.now()};await queue(async()=>{const j=await gget('movers-plan.json');if(j)shas['movers-plan.json']=j.sha;await put('movers-plan.json',pic,b64(D.moversKey))});document.querySelectorAll('#v-movers [data-plan]').forEach(i=>i.src=pic.plan);m.textContent='Done. The movers page will show this layout within about 5 minutes.'}catch(e){m.textContent='That did not send. Check your connection and try again.'}});
-const syncAll=()=>Promise.allSettled([syncL('removed'),syncL('links')]);
-async function startSync(){try{const r=await fetch(RAW+'token.json?t='+Date.now(),{cache:'no-store'});if(r.ok){token=(await open_(await r.json(),okey)).token;$('sync').hidden=true;await syncAll()}}catch(e){}}
-$('tokf').addEventListener('submit',async e=>{e.preventDefault();const m=$('tok-m');m.textContent='Checking...';const old=token;token=$('tok').value.trim();try{await pull('token.json').catch(x=>{if(x.status)throw x});await put('token.json',{token});$('tok').value='';$('sync').hidden=true;await syncAll();if(edHtml)loadEditor();status('Saving across your devices is on.')}catch(x){token=old;m.textContent=x.status===401?'GitHub did not accept that code. Copy it again.':x.status===403||x.status===404?'That code can\'t save to move-site. Check steps 2 and 3, then make a new code.':'That did not work. Check your connection and try again.'}});
+  seen='';f.srcdoc=edHtml}
+addEventListener('pagehide',flush);
+// back on this tab: pick up changes made on another device, without disturbing the plan if there are none
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)return flush();if(!D||!token)return;syncAll();if(edHtml&&!pending)try{const v=await queue(()=>pull('layout.json'));if(v&&v.savedAt>lastAt&&!pending)loadEditor()}catch(e){}});
+$('ed-mv').addEventListener('click',async()=>{const m=$('ed-st');if(!token){m.textContent='First, set up saving on all your devices.';return}m.textContent='Sending...';try{const x=$('ed-f').contentWindow.planPicture(),im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.svg);await im.decode();const c=document.createElement('canvas');c.width=x.w;c.height=x.h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,x.w,x.h);g.drawImage(im,0,0,x.w,x.h);
+  const pic={plan:c.toDataURL('image/jpeg',.85),at:Date.now()};await queue(async()=>{const j=await gget('movers-plan.json');if(j)shas['movers-plan.json']=j.sha;await put('movers-plan.json',pic,b64(D.moversKey))});document.querySelectorAll('#v-movers [data-plan]').forEach(i=>i.src=pic.plan);m.textContent='Sent. Movers will see it in about 5 minutes.'}catch(e){m.textContent='That did not send. Check your connection and try again.'}});
+const syncAll=()=>Promise.allSettled([syncL('removed'),syncL('links'),syncL('checks')]);
+async function startSync(){try{const r=await fetch(RAW+'token.json?t='+Date.now(),{cache:'no-store'});if(r.ok){token=(await open_(await r.json(),okey)).token;$('sync').hidden=$('ed-sync').hidden=true;await syncAll()}}catch(e){}}
+$('tokf').addEventListener('submit',async e=>{e.preventDefault();const m=$('tok-m');m.textContent='Checking...';const old=token;token=$('tok').value.trim();try{await pull('token.json').catch(x=>{if(x.status)throw x});await put('token.json',{token});$('tok').value='';$('sync').hidden=$('ed-sync').hidden=true;await syncAll();if(edHtml)loadEditor();status('Saving across your devices is on.')}catch(x){token=old;m.textContent=x.status===401?'GitHub did not accept that code. Copy it again.':x.status===403||x.status===404?'That code can\'t save to move-site. Check steps 2 and 3, then make a new code.':'That did not work. Check your connection and try again.'}});
 const boughtRe=/ordered|scheduled|delivered/i;
-function linksHTML(o){const A=(u,l,c)=>okUrl(u)?`<a class="${c||'btn ghost sm'}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`:'';const top=A(o.link,'See it')+A(o.email,boughtRe.test(o.status)?'Confirmation email':'Emails');const more=(o.more||'').split('\n').map(x=>{const i=x.lastIndexOf(' | ');return i<0?'':A(x.slice(i+3).trim(),x.slice(0,i).trim(),'ol')}).filter(Boolean).join('');return(top?`<p style="margin:4px 0 0;display:flex;flex-wrap:wrap;gap:8px">${top}</p>`:'')+(more?`<div class="meta">Also: ${more}</div>`:'')}
-function orderCard(o){const del=o.delivery?shortDate(o.delivery):'';const ord=o.ordered?shortDate(o.ordered):'';return`<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>${esc(o.item)}</h3>${badge(o.status)}</div>${o.vendor?`<div class="meta">${esc(o.vendor)}${o.num?' · '+(/^quote/i.test(o.num)?esc(o.num):'#'+esc(o.num)):''}</div>`:''}${o.total!=null?`<div class="price">${money(o.total)}</div>`:''}<div class="row">${ord?`<span><b>Ordered</b> ${esc(ord)}</span>`:''}${del?`<span><b>Arrives</b> ${esc(del)}</span>`:''}${o.install?`<span><b>Setup</b> ${esc(o.install)}</span>`:''}</div>${linksHTML(o)}${o.notes?`<details><summary>Details</summary><p class="nt">${esc(o.notes)}</p></details>`:''}</div>`}
+function orderRow(o,btn){const bought=boughtRe.test(o.status),A=(u,l)=>okUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`:'';
+  const sub=[o.vendor.replace(/\s*\([^()]*\)\s*$/,''),bought&&o.delivery?'arrives '+shortDate(o.delivery).replace(/^Est\./,'est.'):''].filter(Boolean).join(', ');
+  const alts=(o.more||'').split('\n').map(x=>{const i=x.lastIndexOf(' | ');return i<0?'':A(x.slice(i+3).trim(),x.slice(0,i).trim())}).filter(Boolean).join('<br>');
+  const facts=[/\([^()]*\)\s*$/.test(o.item)?o.item:'',o.num?(/^quote/i.test(o.num)?o.num:'Order #'+o.num):'',o.ordered?'Ordered '+shortDate(o.ordered):'',o.install?'Setup: '+o.install:'',o.notes].filter(Boolean).join('\n');
+  return`<div class="item"><div class="top"><span class="nm">${esc(short(o.item))}</span>${o.total!=null?`<b>${money(o.total)}</b>`:''}</div>${sub?`<span class="sm2">${esc(sub)}</span>`:''}<div class="acts">${A(o.link,'See it')}${A(o.email,bought?'Confirmation email':'Emails')}${btn?`<button type="button" data-toggle="${esc(o.item)}">${btn}</button>`:''}${facts||alts?`<details data-k="${esc(o.item)}"><summary>Details</summary>${alts?`<p class="body" style="white-space:normal">Other options:<br>${alts}</p>`:''}${facts?`<p class="body">${esc(facts)}</p>`:''}</details>`:''}</div></div>`}
 const SERVICE=/movers|internet|fiber|storage unit/i;
 function renderFurniture(){
   const all=orders(),O=all.filter(o=>!SERVICE.test(o.item)),gone=o=>isRemoved(o.item);
-  const bought=O.filter(o=>/ordered|scheduled|delivered/i.test(o.status)),cancel=O.filter(o=>/cancel/i.test(o.status)),undecided=O.filter(o=>!bought.includes(o)&&!cancel.includes(o)),deciding=undecided.filter(o=>!gone(o)),removed=undecided.filter(gone);
-  const spent=bought.reduce((a,o)=>a+(o.total||0),0);
-  $('f-tiles').innerHTML=`<div class="tile g"><div class="k">Bought</div><div class="v">${bought.length}</div></div><div class="tile"><div class="k">Spent on furniture</div><div class="v">${money(spent)}</div></div><div class="tile"><div class="k">Still deciding</div><div class="v">${deciding.length}</div></div>`;
-  $('f-bought').innerHTML=bought.map(orderCard).join('')||'<p class="note">Nothing bought yet.</p>';
-  const withBtn=(o,l)=>orderCard(o).replace(/<\/div>$/,()=>`<p style="margin:auto 0 0;padding-top:6px"><button type="button" class="btn ghost sm" data-toggle="${esc(o.item)}">${l}</button></p></div>`);
-  $('f-deciding').innerHTML=deciding.map(o=>withBtn(o,'Remove')).join('')||'<p class="note">Nothing open.</p>';
-  $('f-removed').innerHTML=removed.map(o=>withBtn(o,'Put it back')).join('');$('rm-n').textContent=removed.length;$('rm').hidden=!removed.length;
-  $('f-services').innerHTML=all.filter(o=>SERVICE.test(o.item)).map(orderCard).join('');
-  $('f-cancel').innerHTML=cancel.map(orderCard).join('');$('f-cancel').closest('details').hidden=!cancel.length;
-  renderLinks();$('fr-furn').textContent=fresh();
+  const bought=O.filter(o=>boughtRe.test(o.status)),cancel=O.filter(o=>/cancel/i.test(o.status)),undecided=O.filter(o=>!bought.includes(o)&&!cancel.includes(o)),deciding=undecided.filter(o=>!gone(o)),removed=undecided.filter(gone);
+  $('f-sub1').textContent=`${deciding.length} thing${deciding.length===1?'':'s'} to choose.`;$('f-sub2').textContent=`${money(bought.reduce((a,o)=>a+(o.total||0),0))} so far`;
+  fill('f-deciding',deciding.map(o=>orderRow(o,'Remove')).join('')||'<p class="note">Nothing open.</p>');
+  fill('f-bought',bought.map(o=>orderRow(o)).join('')||'<p class="note">Nothing bought yet.</p>');
+  const off=removed.map(o=>orderRow(o,'Put it back')).concat(renderLinks());fill('f-removed',off.join(''));$('rm-n').textContent=off.length;$('rm').hidden=!off.length;
+  fill('f-services',all.filter(o=>SERVICE.test(o.item)).map(o=>orderRow(o)).join(''));
+  fill('f-cancel',cancel.map(o=>orderRow(o)).join(''));$('f-cancel').closest('details').hidden=!cancel.length;
 }
 function renderCosts(){
   const C=costs();const get=l=>C.sum.find(s=>s.label.toLowerCase()===l.toLowerCase());
   const tp=get('Total paid'),rf=get('Refundable'),sp=get('Spent');
-  $('c-tiles').innerHTML=`<div class="tile g"><div class="k">Paid so far</div><div class="v">${esc(tp?money(tp.n):'')}</div></div><div class="tile"><div class="k">Comes back to you (deposit)</div><div class="v">${esc(rf?money(rf.n):'')}</div></div><div class="tile"><div class="k">Actually spent</div><div class="v">${esc(sp?money(sp.n):'')}</div></div>`;
-  const cats=C.sum.filter(s=>!/total|refund|spent/i.test(s.label));const mx=Math.max(1,...cats.map(c=>c.n||0));
-  $('c-cats').innerHTML=cats.map(c=>`<div style="margin:0 0 14px"><div style="display:flex;justify-content:space-between;gap:12px"><b style="font-weight:600">${esc(c.label)}</b><span>${money(c.n)}</span></div><div class="bar"><i style="width:${Math.round(100*(c.n||0)/mx)}%"></i></div></div>`).join('');
-  $('c-items').innerHTML='<thead><tr><th>Item</th><th>Category</th><th>Paid</th><th class="num">Amount</th></tr></thead><tbody>'+C.items.map(i=>`<tr><td>${esc(i.item)}${i.ref?' <span class="badge b-booked">Refundable</span>':''}</td><td>${esc(i.cat)}</td><td>${esc(i.paid?shortDate(i.paid):'')}</td><td class="num">${money(i.amount)}</td></tr>`).join('')+'</tbody>';
-  $('c-exp').innerHTML='<thead><tr><th>What</th><th>Amount</th><th>When</th></tr></thead><tbody>'+(D.expected||[]).map(e=>`<tr><td><b style="font-weight:600">${esc(e.what)}</b>${e.note?`<div class="note">${esc(e.note)}</div>`:''}</td><td>${esc(e.amount)}</td><td>${esc(e.when)}</td></tr>`).join('')+'</tbody>';
-  $('fr-costs').textContent=fresh();
+  $('c-total').textContent=tp?money(tp.n):'';$('c-sub').textContent=rf&&sp?`${money(rf.n)} of that is your deposit, which comes back to you. You've spent ${money(sp.n)}.`:'';
+  const cats=C.sum.filter(s=>!/total|refund|spent/i.test(s.label)&&s.n),mx=Math.max(1,...cats.map(c=>c.n));
+  $('c-cats').innerHTML=cats.map(c=>`<div style="margin:0 0 14px"><div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(c.label)}</span><span>${money(c.n)}</span></div><div class="bar"><i style="width:${Math.round(100*c.n/mx)}%"></i></div></div>`).join('');
+  const row=(n,s,v)=>`<div class="item"><div class="top"><span class="nm">${esc(n)}</span>${v?`<b>${esc(v)}</b>`:''}</div>${s?`<span class="sm2">${esc(s)}</span>`:''}</div>`;
+  $('c-items').innerHTML=C.items.map(i=>row(i.item,[i.cat,i.paid?'paid '+shortDate(i.paid):'',i.ref?'refundable':''].filter(Boolean).join(', '),money(i.amount))).join('');
+  $('c-exp').innerHTML=(D.expected||[]).map(e=>/^[$\d]/.test(e.amount)&&e.amount.length<16?row(e.what,e.when,e.amount):row(e.what,[e.amount,e.when].filter(Boolean).join('. '))).join('');
 }
-function renderUpdates(){$('upd').innerHTML=(D.updates||[]).map(u=>`<div class="upd"><div class="when">${esc(u.at)}</div><div>${esc(u.text)}</div></div>`).join('')}
+function renderUpdates(){$('upd').innerHTML=(D.updates||[]).slice(0,8).map(u=>`<div class="upd"><div class="when">${esc(u.at)}</div><div>${esc(u.text)}</div></div>`).join('')}
 function renderMovers(M){
   $('mv-lead').textContent=`For the crew moving ${M.contact.name}. Questions: ${M.contact.phone} or ${M.contact.email}. Updated ${M.updated}.`;
-  const box=(t,addr,when,rules)=>`<div class="card"><h3>${esc(t)}</h3><div class="addr">${esc(addr)}</div><div class="mwhen">${esc(when)}</div><ul>${rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
+  const off=r=>/^(COI|Additional insured|Email COIs|Send the COI)/.test(r),lis=a=>`<ul>${a.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`;
+  const box=(t,addr,when,rules)=>`<div class="card"><h3>${esc(t)}</h3><div class="addr">${esc(addr)}</div><div class="mwhen">${esc(when)}</div>${lis(rules.filter(r=>!off(r)))}<details class="fold" style="border-bottom:0"><summary>Insurance (COI) details for your office</summary>${lis(rules.filter(off))}</details></div>`;
   $('mv-addr').innerHTML=box(M.from.label,M.from.address,M.from.dates,M.from.rules)+box(M.to.label,M.to.address,M.to.dates,M.to.rules)+(M.care||[]).map(c=>`<div class="card" style="border:2px solid var(--red)"><h3>${esc(c.label)}</h3><p style="margin:0">${esc(c.sub)}</p><ul>${c.items.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('');
   const list=(t,sub,arr)=>`<div class="card"><h3>${esc(t)}</h3>${sub?`<p class="note" style="margin:0">${esc(sub)}</p>`:''}<ul>${arr.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
   $('mv-lists').innerHTML=list(M.storage.label,M.storage.where,M.storage.items)+list('Not coming to Austin','',M.notcoming)+list('Ask Abby on delivery day','Not placed yet: Abby will say where these go.',M.decide);
@@ -377,16 +388,15 @@ async function openMovers(key){M=await open_(await get('data/movers.json'),b64(k
   fetch(RAW+'movers-plan.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j&&open_(j,b64(key))).then(x=>{if(x&&/^data:image\/jpeg/.test(x.plan))document.querySelectorAll('[data-plan]').forEach(i=>i.src=x.plan)}).catch(()=>{})}
 async function openOwner(raw){D=await open_(await get('data/private.json'),raw);okey=raw;await openMovers(D.moversKey);renderAll();await startSync();
   const box=$('additions'),none='<p class="note">Nothing added yet.</p>';box.innerHTML=none;
-  try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length)box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}catch(e){}}
+  try{const a=await get('data/additions.json');if(Array.isArray(a)&&a.length){$('add-n').textContent=a.length;box.innerHTML=a.map(x=>`<div class="upd"><div class="when">${esc(x.date)} · from ${esc(x.from)}</div><div>${esc(x.text)}</div>${okUrl(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`).join('')}}catch(e){}}
 let edLoading=false;
-const VIEWS=['home','furniture','costs','layout','updates','docs','movers'];
+const VIEWS=['home','layout','furniture','costs','movers','more'];
 function show(){const h=location.hash.slice(1);let v=D?(VIEWS.includes(h)?h:'home'):(M&&h!=='login'?'movers':'gate');
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  $('nav').hidden=!D;$('lock').hidden=!D;$('mv-own').hidden=!D;$('tologin').hidden=!!D||v==='gate';
+  $('nav').hidden=!D;document.body.classList.toggle('lay',v==='layout');$('mv-own').hidden=!D;$('tologin').hidden=!!D||v==='gate';
   $('ttl').textContent=D?'Move hub':M?'Moving information':'Move';$('who').textContent=D||M?'New York to Austin':'';
-  if(D&&v==='home')renderHome();if(D&&v==='layout'&&!$('ed-f').srcdoc&&!edLoading){edLoading=true;loadEditor().catch(()=>status('The floor plan could not load. Check your connection and reload.')).finally(()=>edLoading=false)}
-  $('sync').hidden=!D||!!token||!['layout','furniture'].includes(v)}
+  if(D&&v==='layout'&&!$('ed-f').srcdoc&&!edLoading){edLoading=true;loadEditor().catch(()=>status('The floor plan could not load. Check your connection and reload.')).finally(()=>edLoading=false)}}
 async function route(){const m=/^m=([\w-]+)$/.exec(location.hash.slice(1));if(m&&m[1]!==mkey){try{await openMovers(m[1])}catch(e){$('g-msg').textContent='That link did not work. Check that the whole link was copied.'}}
   if(m&&D){show();document.querySelector('nav a[href="#movers"]').click();return}show();scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -395,7 +405,7 @@ $('lock').addEventListener('click',()=>{store.del('move-key');location.hash='';l
 const copy=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent=t}};
 $('copylink').addEventListener('click',()=>copy(location.origin+location.pathname+'#m='+mkey,$('cl-msg'),'Copied. Paste it in a text or email.'));
 (async()=>{const k=store.get('move-key');if(k){try{await openOwner(b64(k))}catch(e){D=null;if(e.name==='OperationError')store.del('move-key')}}await route()})();
-setInterval(()=>{if(D)renderHome()},60000);
+setInterval(()=>{if(D&&ymd(new Date())!==homeDay)renderHome()},60000);
 }
 </script>
 </body>
