@@ -3,10 +3,16 @@ const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], 
 const byKey=k=>rooms.find(r=>r.key===k), esc=t=>String(t).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 3.6 12a5.65 5.65 0 0 1 8.4-7.55A5.65 5.65 0 0 1 20.4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'
 let prefs={picks:{},saved:[],angle:'Both angles'}, filter='All', query='', group='all', live, frames=[], route, room, index, openKey, activePin, hideTimer
+let lastRoom='living',tablesOnly=false
+const assetQuery=document.currentScript?.src.match(/[?]v=[a-f0-9]+$/)?.[0]||''
 const pickName=r=>r.key==='living'?'coffee-table':'view-'+r.key
 const choiceName=v=>({water:'waterfall',cora:'corallo',vista:'vista',roxton:'roxton',lakiq:'lakiq'})[v.id]||(v.finish?v.id:v.pairs?'shelf':v.img.replace('$',''))+'-'+v.id
 function tell(slot,option){
  if(parent!==window)parent.postMessage({type:'mockup-choose',slot,option},'*')
+}
+function syncKitchen(){
+ const living=byKey('living')
+ setIslandView(living.views[prefs.picks.living]||living.views[0])
 }
 function pick(key,n){
  const r=byKey(key)
@@ -18,6 +24,9 @@ window.addEventListener('message',e=>{
  const data=e.data.choices
  let refresh=false
  for(const r of rooms){
+  // An explicit link takes priority over an older saved selection.
+  const direct=location.hash.split('/')[1]
+  if(room===r&&(direct==='compare'||r.views.some(v=>v.id===direct)))continue
   const i=r.views.findIndex(v=>choiceName(v)===data[pickName(r)])
   if(i>=0&&prefs.picks[r.key]!==i){
    prefs.picks[r.key]=i
@@ -29,7 +38,9 @@ window.addEventListener('message',e=>{
   if(flag==='yes'&&i<0)prefs.saved.push(id)
   if(flag==='no'&&i>=0)prefs.saved.splice(i,1)
  }
- if(refresh){hidePin();renderRoom()}
+ syncKitchen()
+ if(refresh||room?.key==='kitchen'||room?.key==='home'){hidePin();renderRoom()}
+ else if(!room&&filter==='Shortlist')results()
  else all('[data-save]').forEach(b=>b.setAttribute('aria-pressed',prefs.saved.includes(b.dataset.save)))
 })
 function shop(id,label){
@@ -41,7 +52,7 @@ function save(id){
 }
 function meta(p){return '<span class="meta">'+esc(p.brand)+' <i>·</i> '+p.status+'</span>'}
 function img(name,alt,lazy=false){
- return '<img '+(lazy?'loading="lazy" ':'')+'src="media/'+name+'.webp" alt="'+esc(alt)+'">'
+ return '<img '+(lazy?'loading="lazy" ':'')+'src="media/'+name+'.webp'+assetQuery+'" alt="'+esc(alt)+'">'
 }
 function art(v,r){
  return v.img.startsWith('$')?diagram(v.img,v.id):img(v.img,r.name+' · '+v.label+' · '+v.kind)
@@ -80,18 +91,14 @@ function comparisonFrame(a,i){
   '<div class="dots">'+pin([a.id,49,53],0,i)+'</div></div></figure>'
 }
 function pinTarget(b){return frames[Number(b.dataset.frame)||0].pins[+b.dataset.pin][0]}
-const custom={gear:'$drawing',rack:'rack',infinity:'infinity',lager:'lager',even:'even',kgt:'$drawing',plie2:'$drawing',plie3:'$drawing'}
-function findView(r,id){
- for(let v of r.views)if(v.id===id)return Object.values(v.angles||{v})[0]
- for(let v of r.views)for(let a of Object.values(v.angles||{v}))if(a.pins.some(p=>p[0]===id))return a
-}
 function thumb(v,r){
- const name=v.finish?v.angles['Window wall'].img:v.angles?Object.values(v.angles)[0].img:v.img
- return '<span class="thumb '+(v.finish?'bedCrop':r.key==='living'&&v.angles&&name!=='$size'?'tableCrop':'')+'">'+(name.startsWith('$')?diagram(name,v.id):img(name,'',true))+'</span>'
+ const table=tableImage(r,v.id)
+ const name=table||(v.finish?v.angles['Window wall'].img:v.angles?Object.values(v.angles)[0].img:v.img)
+ return '<span class="thumb '+(v.finish?'bedCrop':table?'tableCrop':'')+'">'+(name.startsWith('$')?diagram(name,v.id):img(name,'',true))+'</span>'
 }
 function option(v,i){
  let id=v.id,p=products[id],isTable=room.key==='living'&&!!v.angles
- let caption=isTable?(id==='roxton'?'Tight fit · '+p.brand:id==='lakiq'?'Raises to 23″':p.brand):v.finish|| (v.pairs?'10″ lower · 8″ upper':v.kind)
+ let caption=isTable?(id==='roxton'?'Tight fit · '+p.brand:id==='lakiq'?'Raised height 23″':p.brand):v.finish|| (v.pairs?'10″ lower · 8″ upper':v.kind)
  return '<div class="option '+(i===index?'chosen':'')+'"><button data-choice="'+i+'" aria-pressed="'+(i===index)+'">'+thumb(v,room)+'<span><strong>'+v.label+'</strong><small>'+caption+'</small>'+(isTable||v.finish?'<small>'+p.dim+'</small>':'')+'</span></button>'+shop(id,'Shop')+save(id)+'</div>'
 }
 function roomLink(r){
@@ -103,6 +110,7 @@ function pin([id,x,y],i,frame=0){
  return '<button class="pin '+(id.startsWith('@')?'place':'')+'" style="left:'+x+'%;top:'+y+'%" aria-label="'+esc(name)+'" data-frame="'+frame+'" data-pin="'+i+'" aria-expanded="false"><span></span></button>'
 }
 function renderRoom(){
+ syncKitchen()
  index=+prefs.picks[room.key]||0
  if(!room.views[index])index=0
  let v=room.views[index],isMap=room.key==='home'
@@ -110,6 +118,9 @@ function renderRoom(){
  frames=comparing?room.views.filter(o=>o.finish).map(o=>o.angles['Window wall']):frameSet(v,mode)
  live=comparing?v.angles['Window wall']:frames[0]
  const p=products[live.id]
+ if(!isMap)lastRoom=room.key
+ $('#n-rooms').setAttribute('href','#'+lastRoom)
+ $('#n-decide').setAttribute('href',p?.status==='Considering'?'#deciding/'+v.id:'#deciding')
  const views=v.angles?'<div class="angles cameras">'+modes(v).map(name=>'<button data-angle="'+name+'" aria-pressed="'+(mode===name)+'">'+name+'</button>').join('')+'</div>':''
  const more=room.items.filter(id=>!room.views.some(v=>v.id===id))
  const type=comparing?'comparison':frames.length===2?'pair':live.img.startsWith('$')||['plan','rod','bins','preston','officeplan'].includes(live.img)?'drawing':v.angles?'wide':''
@@ -123,7 +134,7 @@ function renderRoom(){
  '<div class="layout"><section class="workspace">'+views+media+
  '<div class="tools"><span>'+live.kind+'</span><span class="toolset"><button data-dots aria-pressed="true">Hide dots</button>'+(frames.length===1?'<button data-zoom="0">Enlarge</button>':'')+'</span></div>'+
  '<div class="context">'+(note?'<p>'+note+'</p>':'')+(v.finish?'<details class="scale"><summary>Compare dimensions</summary>'+diagram('$windowSizes',v.id)+'</details>':'')+'<details><summary>Placement notes</summary><p>'+room.note+'</p></details></div></section>'+
- '<aside><div class="row"><h2>'+room.section+'</h2>'+(room.key==='living'?'<a class="subtle" href="#deciding">All options</a>':'')+'</div>'+side+'</aside></div>'+list+
+ '<aside><div class="row"><h2>'+room.section+'</h2>'+(room.key==='living'?'<a class="subtle" href="#deciding/tables">Compare tables</a>':'')+'</div>'+side+'</aside></div>'+list+
  '<div class="roomnav"><h2>Room by room</h2><div class="rail">'+rooms.filter(r=>r!==room&&r.key!=='home').map(roomLink).join('')+'</div></div>'
  all('.pin').forEach(b=>{
   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showPin(b)})
@@ -149,13 +160,15 @@ function showPin(b){
  el.style.left=Math.min(Math.max(6,x-el.offsetWidth/2),stage.width-el.offsetWidth-6)+'px'
  el.style.top=Math.max(6,Math.min(top,stage.height-el.offsetHeight-6))+'px'
 }
-const groupFor=id=>rooms.find(r=>r.items.includes(id))
-const crop={vista:[40,75,2.4],water:[40,75,2.4],cora:[40,75,2.4],jean:[76,58,2],kalina:[45,75,1.2],bic:[60,35,1.7],stools:[65,62,2.2],mirror:[21,50,1.9],stack:[68,60,1.7],rack0:[23,73,1.55]}
+const crop={jean:[76,58,2],kalina:[45,75,1.2],bic:[60,35,1.7],stools:[65,62,2.2],mirror:[21,50,1.9],stack:[68,60,1.7],rack0:[23,73,1.55]}
 function preview(id,r){
- const match=r.views.find(v=>v.id===id&&v.pairs)
+ const match=pairFor(r,id)
  if(match){
-  const pics=frameSet(match,'Both angles').map((a,i)=>'<figure>'+img(a.img,a.label,true)+'<figcaption>'+match.pairs['Both angles'][i]+' · '+a.kind+'</figcaption></figure>')
-  return '<div class="inroom">'+pics.join('')+'</div>'
+  const views=pairedViews(match).map(({mode,views})=>{
+   const pics=views.map(({label,frame})=>'<figure>'+img(frame.img,frame.label,true)+'<figcaption>'+esc(label)+' · '+esc(frame.kind)+'</figcaption></figure>').join('')
+   return [mode,'<div class="inroom">'+pics+'</div>']
+  })
+  return views.map(([mode,pics])=>mode==='Both angles'?pics:'<details class="alternate"><summary>'+esc(mode)+'</summary>'+pics+'</details>').join('')
  }
  const v=findView(r,id),src=custom[id]||v?.img,p=products[id]
  if(!src)return ''
@@ -165,7 +178,18 @@ function preview(id,r){
  const visual=src.startsWith('$')?diagram(src,id):img(src,p.name+' · '+cap,true)
  return '<figure><div class="preview"'+style+'>'+visual+'</div><figcaption>'+cap+' &nbsp; / &nbsp; '+r.name+'</figcaption></figure>'
 }
+function tableCard(id,r){
+ const p=products[id],href='#living/'+id
+ const photo='<a class="tablePhoto tableCrop" href="'+href+'" aria-label="See '+esc(p.name)+' from both angles">'+img(tableImage(r,id),p.name+' · living room mockup',true)+'</a>'
+ return '<article class="record tableCard" data-table="'+id+'">'+photo+
+  '<div class="tableInfo"><a href="'+href+'"><strong>'+esc(p.name)+'</strong></a>'+meta(p)+'<div class="dim">'+esc(p.dim)+'</div></div>'+
+  '<div class="actions">'+shop(id)+save(id)+'</div>'+
+  '<details data-detail="'+id+'" '+(openKey===id?'open':'')+'><summary>Details</summary>'+preview(id,r)+'<p>'+esc(p.desc)+'</p></details>'+
+  '<a class="subtle inLiving" href="'+href+'">Both angles <span aria-hidden="true">↗</span></a></article>'
+}
 function row(id,r,showPreview){
+ if(r.key==='kitchen'&&tableImage(byKey('living'),id))r=byKey('living')
+ if(tableImage(r,id))return tableCard(id,r)
  const p=products[id],v=findView(r,id),vid=r.views.findIndex(o=>Object.values(o.angles||{o}).includes(v))
  return '<div class="record"><div class="row"><div><strong>'+p.name+'</strong>'+meta(p)+'</div><div class="actions">'+shop(id)+save(id)+'</div></div>'+
  '<details data-detail="'+id+'" '+(openKey===id?'open':'')+'><summary>Details</summary>'+(showPreview||custom[id]?preview(id,r):'')+
@@ -173,22 +197,35 @@ function row(id,r,showPreview){
 }
 function buildList(){
  const deciding=route==='deciding'
+ if(tablesOnly){
+  app.innerHTML='<div class="topline">'+title('Coffee tables')+'<a class="subtle" href="#living">Living room ↗</a></div>'+
+   '<p class="intro">Same angle, approximate scale. Select a table to see both room views. Dimensions are width × depth × height.</p>'+
+   '<div class="filters"><div class="angles">'+['All','Shortlist'].map(f=>'<button data-filter="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div><a class="subtle" href="#deciding">Still deciding</a></div><div id="results" class="tableGrid"></div>'
+  results()
+  return
+ }
  app.innerHTML=title(deciding?'Still deciding':'Item list',deciding?'Furniture & storage':'All rooms')+
- '<p class="intro">'+(deciding?'Open Details for the preview, measurements and shop link.':'Search the room guide, including owned pieces and placement notes.')+' Use the heart to shortlist a piece.</p>'+
- '<div class="filters"><input type="search" id="search" placeholder="Find a piece" aria-label="Search items" value="'+esc(query)+'"><label class="select"><select id="group" aria-label="Filter by room"><option value="all">All rooms</option>'+rooms.slice(1).map(r=>'<option value="'+r.key+'" '+(group===r.key?'selected':'')+'>'+r.name+'</option>').join('')+'</select></label><div class="angles">'+(deciding?['All','Shortlist']:['All','Shortlist','With links','Owned']).map(f=>'<button data-filter="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><div id="results"></div>'
+ '<p class="intro">'+(deciding?'Open Details for the room views and measurements.':'Search the room guide, including owned pieces and placement notes.')+' Use the heart to shortlist a piece.</p>'+
+ '<div class="filters"><a class="subtle" href="#deciding/tables">Compare tables</a><input type="search" id="search" placeholder="Find a piece" aria-label="Search items" value="'+esc(query)+'"><label class="select"><select id="group" aria-label="Filter by room"><option value="all">All rooms</option>'+rooms.slice(1).map(r=>'<option value="'+r.key+'" '+(group===r.key?'selected':'')+'>'+r.name+'</option>').join('')+'</select></label><div class="angles">'+(deciding?['All','Shortlist']:['All','Shortlist','With links','Owned']).map(f=>'<button data-filter="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div></div><div id="results"></div>'
  $('#search').oninput=e=>{query=e.target.value;openKey=null;results()}
  results()
 }
 function results(){
+ if(tablesOnly){
+  const r=byKey('living'),options=r.views.filter(v=>v.pairs&&(filter!=='Shortlist'||prefs.saved.includes(v.id)))
+  $('#results').innerHTML=options.map(v=>tableCard(v.id,r)).join('')||'<p class="empty">Select All and tap a heart to shortlist a table.</p>'
+  $('#announce').textContent=options.length+' tables'
+  return
+ }
  let out='',n=0
  for(let r of rooms.slice(1)){
   if(group!=='all'&&r.key!==group)continue
   const ids=Object.keys(products).filter(id=>{
    const p=products[id]
-   if(group==='all'?groupFor(id)!==r:!r.items.includes(id))return false
+   if(groupFor(id)!==r)return false
    if(route==='deciding'&&['Owned','Placement'].includes(p.status))return false
    if(filter==='Shortlist'&&!prefs.saved.includes(id)||filter==='With links'&&!p.url||filter==='Owned'&&p.status!=='Owned')return false
-   return [p.name,p.brand,p.dim,p.desc,r.name,r.section].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+   return [p.name,p.brand,p.dim,p.desc,r.name,tableImage(r,id)?'Coffee tables':r.key==='living'?'':r.section].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   })
   if(!ids.length)continue
   n+=ids.length
@@ -202,20 +239,39 @@ function routeTo(){
  let [key,item]=location.hash.slice(1).split('/')
  if(!byKey(key)&&!['items','deciding'].includes(key))key='living'
  route=key;room=byKey(key);filter='All';query='';group='all';openKey=item&&Object.hasOwn(products,item)?item:null
- if(key==='deciding'&&!item)openKey=byKey('living').views[prefs.picks.living||0].id
+ tablesOnly=key==='deciding'&&item==='tables'
+ $('#n-decide').setAttribute('href','#deciding')
+ if(key==='deciding'&&!item){
+  const id=byKey(lastRoom).views[prefs.picks[lastRoom]||0]?.id
+  if(products[id]?.status==='Considering')openKey=id
+ }
+ if(room)prefs.angle='Both angles'
  if(room&&key==='primary'&&item==='compare'){
    if(!room.views[prefs.picks[key]]?.finish)prefs.picks[key]=0
    prefs.angle='Compare all'
  }else if(room&&item){
    const pos=room.views.findIndex(v=>v.id===item)
-   if(pos>=0){prefs.picks[key]=pos;prefs.angle='Both angles'}
+   if(pos>=0&&room.views[prefs.picks[key]]?.id!==item)prefs.picks[key]=pos
  }
- if(room)renderRoom();else buildList()
+ if(room)renderRoom()
+ else{
+  syncKitchen()
+  if(openKey)lastRoom=groupFor(openKey)?.key||lastRoom
+  if(tablesOnly)lastRoom='living'
+  $('#n-rooms').setAttribute('href','#'+lastRoom)
+  buildList()
+ }
  let tab=room?(key==='home'?'plan':'rooms'):(key==='deciding'?'decide':'items')
  all('nav a').forEach(a=>a.id==='n-'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
- document.title=(room?.name||(key==='deciding'?'Still deciding':'Item list'))+' · Mockups'
+ document.title=(tablesOnly?'Coffee tables':room?.name||(key==='deciding'?'Still deciding':'Item list'))+' · Mockups'
  window.scrollTo(0,0)
  if(item&&openKey&&!room)document.querySelector('[data-detail="'+openKey+'"]')?.closest('.record').scrollIntoView({block:'start'})
+}
+function updateRoomLink(item){
+ // Keep shared item links current without adding history entries for each switch.
+ if(typeof history==='undefined')return
+ const slug=room.views.filter(v=>v.id===item).length>1?'':'/'+item
+ try{history.replaceState(null,'','#'+room.key+slug)}catch{}
 }
 function rerender(focus){
  hidePin();renderRoom()
@@ -245,9 +301,9 @@ document.addEventListener('click',e=>{
   const n=+(d.both??d.choice)
   let v=room.views[n]
   if(v.pairs&&!modes(v).includes(prefs.angle))prefs.angle='Both angles'
-  pick(room.key,n);rerender('[data-choice="'+n+'"]')
+  pick(room.key,n);updateRoomLink(v.id);rerender('[data-choice="'+n+'"]')
   $('#announce').textContent=v.label+' · '+live.kind
- }else if('angle' in d){prefs.angle=d.angle;rerender('[data-angle="'+d.angle+'"]')}
+ }else if('angle' in d){prefs.angle=d.angle;if(room.key==='primary')updateRoomLink(d.angle==='Compare all'?'compare':room.views[index].id);rerender('[data-angle="'+d.angle+'"]')}
  else if('dots' in d){const hide=b.getAttribute('aria-pressed')==='true';all('.dots').forEach(el=>el.hidden=hide);b.textContent=hide?'Show dots':'Hide dots';b.setAttribute('aria-pressed',!hide)}
  else if('zoom' in d){$('#zoomArt').innerHTML=art(frames[+d.zoom||0],room);$('#zoom').showModal()}
  else if('close' in d)$('#zoom').close()
@@ -255,7 +311,7 @@ document.addEventListener('click',e=>{
  else if('see' in d){
   const [k,n,img]=d.see.split(':'),v=byKey(k).views[+n];pick(k,+n)
   if(v.angles)prefs.angle=v.pairs?'Both angles':Object.keys(v.angles).find(key=>v.angles[key].img===img)||'Balcony'
-  if(location.hash==='#'+k)routeTo();else location.hash=k
+  if(location.hash==='#'+k)routeTo();else location.hash=k+'/'+v.id
  }
 })
 window.addEventListener('hashchange',routeTo)

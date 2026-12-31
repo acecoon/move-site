@@ -1,6 +1,14 @@
 [
   {
     "id": "vista",
+    "title": "Vista",
+    "brand": "Marco Bogazzi",
+    "room": "Living room",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/vistaA.webp",
+    "details": "mockups/index.html#deciding/vista",
+    "shop": "https://www.etsy.com/listing/4428160368/modern-rectangular-wood-coffee-table?variation0=6561306250&variation1=6143775044",
+    "roomLink": "mockups/index.html#living/vista",
     "angles": [
       {
         "label": "Balcony",
@@ -11,16 +19,18 @@
         "image": "mockups/media/vistaB.webp"
       }
     ],
-    "title": "Vista",
-    "brand": "Marco Bogazzi",
-    "room": "Living room",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/vistaA.webp",
-    "details": "mockups/index.html#deciding/vista",
-    "shop": "https://www.etsy.com/listing/4428160368/modern-rectangular-wood-coffee-table?variation0=6561306250&variation1=6143775044"
+    "thumbnailSource": "mockups/media/vistaB.webp"
   },
   {
     "id": "water",
+    "title": "Waterfall",
+    "brand": "Interior Icons",
+    "room": "Living room",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/waterA.webp",
+    "details": "mockups/index.html#deciding/water",
+    "shop": "https://interioricons.com/products/waterfall-coffee-table-steel",
+    "roomLink": "mockups/index.html#living/water",
     "angles": [
       {
         "label": "Balcony",
@@ -31,16 +41,30 @@
         "image": "mockups/media/waterB.webp"
       }
     ],
-    "title": "Waterfall",
-    "brand": "Interior Icons",
-    "room": "Living room",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/waterA.webp",
-    "details": "mockups/index.html#deciding/water",
-    "shop": "https://interioricons.com/products/waterfall-coffee-table-steel"
+    "alternates": {
+      "Evening": [
+        {
+          "label": "Dusk · balcony",
+          "image": "mockups/media/duskA.webp"
+        },
+        {
+          "label": "Dusk · kitchen",
+          "image": "mockups/media/duskB.webp"
+        }
+      ]
+    },
+    "thumbnailSource": "mockups/media/waterB.webp"
   },
   {
     "id": "cora",
+    "title": "Corallo",
+    "brand": "Pacini & Cappellini",
+    "room": "Living room",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/coraA.webp",
+    "details": "mockups/index.html#deciding/cora",
+    "shop": "https://sintesi.design/us/pacini-cappellini-corallo",
+    "roomLink": "mockups/index.html#living/cora",
     "angles": [
       {
         "label": "Balcony",
@@ -51,16 +75,18 @@
         "image": "mockups/media/coraB.webp"
       }
     ],
-    "title": "Corallo",
-    "brand": "Pacini & Cappellini",
-    "room": "Living room",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/coraA.webp",
-    "details": "mockups/index.html#deciding/cora",
-    "shop": "https://sintesi.design/us/pacini-cappellini-corallo"
+    "thumbnailSource": "mockups/media/coraB.webp"
   },
   {
     "id": "lakiq",
+    "title": "Lift-top coffee table",
+    "brand": "LAKIQ",
+    "room": "Living room",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/lakiqA.webp",
+    "details": "mockups/index.html#deciding/lakiq",
+    "shop": "https://www.lakiq.com/contemporary-lift-top-coffee-table-with-hidden-storage-and-drawers-s-581328.html",
+    "roomLink": "mockups/index.html#living/lakiq",
     "angles": [
       {
         "label": "Balcony",
@@ -71,16 +97,30 @@
         "image": "mockups/media/lakiqB.webp"
       }
     ],
-    "title": "Lift-top coffee table",
-    "brand": "LAKIQ",
-    "room": "Living room",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/lakiqA.webp",
-    "details": "mockups/index.html#deciding/lakiq",
-    "shop": "https://www.lakiq.com/contemporary-lift-top-coffee-table-with-hidden-storage-and-drawers-s-581328.html"
+    "alternates": {
+      "Top raised": [
+        {
+          "label": "Lift · balcony",
+          "image": "mockups/media/lakiqUpA.webp"
+        },
+        {
+          "label": "Lift · kitchen",
+          "image": "mockups/media/lakiqUpB.webp"
+        }
+      ]
+    },
+    "thumbnailSource": "mockups/media/lakiqB.webp"
   },
   {
     "id": "roxton",
+    "title": "Roxton",
+    "brand": "Eichholtz",
+    "room": "Living room",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/roxtonA.webp",
+    "details": "mockups/index.html#deciding/roxton",
+    "shop": "https://www.graysonliving.com/products/eichholtz-roxton-coffee-table?variant=68419579707757",
+    "roomLink": "mockups/index.html#living/roxton",
     "angles": [
       {
         "label": "Balcony",
@@ -91,13 +131,7 @@
         "image": "mockups/media/roxtonB.webp"
       }
     ],
-    "title": "Roxton",
-    "brand": "Eichholtz",
-    "room": "Living room",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/roxtonA.webp",
-    "details": "mockups/index.html#deciding/roxton",
-    "shop": "https://www.graysonliving.com/products/eichholtz-roxton-coffee-table?variant=68419579707757"
+    "thumbnailSource": "mockups/media/roxtonB.webp"
   },
   {
     "id": "jean",
@@ -131,6 +165,14 @@
   },
   {
     "id": "s36",
+    "title": "36″ shelf pair",
+    "brand": "Tenza",
+    "room": "Entryway",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/s36A.webp",
+    "details": "mockups/index.html#deciding/s36",
+    "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567",
+    "roomLink": "mockups/index.html#entry/s36",
     "angles": [
       {
         "label": "Hallway",
@@ -140,17 +182,18 @@
         "label": "Front",
         "image": "mockups/media/s36B.webp"
       }
-    ],
-    "title": "36″ shelf pair",
-    "brand": "Tenza",
-    "room": "Entryway",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/s36A.webp",
-    "details": "mockups/index.html#deciding/s36",
-    "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567"
+    ]
   },
   {
     "id": "s42",
+    "title": "42″ shelf pair",
+    "brand": "Tenza",
+    "room": "Entryway",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/s42A.webp",
+    "details": "mockups/index.html#deciding/s42",
+    "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567",
+    "roomLink": "mockups/index.html#entry/s42",
     "angles": [
       {
         "label": "Hallway",
@@ -160,17 +203,18 @@
         "label": "Front",
         "image": "mockups/media/s42B.webp"
       }
-    ],
-    "title": "42″ shelf pair",
-    "brand": "Tenza",
-    "room": "Entryway",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/s42A.webp",
-    "details": "mockups/index.html#deciding/s42",
-    "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567"
+    ]
   },
   {
     "id": "s48",
+    "title": "48″ shelf pair",
+    "brand": "Tenza",
+    "room": "Entryway",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/s48A.webp",
+    "details": "mockups/index.html#deciding/s48",
+    "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567",
+    "roomLink": "mockups/index.html#entry/s48",
     "angles": [
       {
         "label": "Hallway",
@@ -180,14 +224,7 @@
         "label": "Front",
         "image": "mockups/media/s48B.webp"
       }
-    ],
-    "title": "48″ shelf pair",
-    "brand": "Tenza",
-    "room": "Entryway",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/s48A.webp",
-    "details": "mockups/index.html#deciding/s48",
-    "shop": "https://tenzahome.com/products/metal-floating-shelf?variant=53173348499567"
+    ]
   },
   {
     "id": "rack",
@@ -273,7 +310,7 @@
     "id": "stools",
     "title": "Black counter stools",
     "brand": "Selection open",
-    "room": "Living room",
+    "room": "Kitchen",
     "kind": "3D concept · approximate",
     "image": "mockups/media/vistaB.webp",
     "details": "mockups/index.html#deciding/stools",
@@ -291,6 +328,14 @@
   },
   {
     "id": "stack",
+    "title": "Stack 086",
+    "brand": "studio MOTO",
+    "room": "Primary bedroom",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/stack.webp",
+    "details": "mockups/index.html#deciding/stack",
+    "shop": "https://adorno.design/pieces/stack-086/",
+    "roomLink": "mockups/index.html#primary/stack",
     "angles": [
       {
         "label": "Bedroom",
@@ -300,17 +345,18 @@
         "label": "Window wall",
         "image": "mockups/media/stackB.webp"
       }
-    ],
-    "title": "Stack 086",
-    "brand": "studio MOTO",
-    "room": "Primary bedroom",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/stack.webp",
-    "details": "mockups/index.html#deciding/stack",
-    "shop": "https://adorno.design/pieces/stack-086/"
+    ]
   },
   {
     "id": "plieopen",
+    "title": "Plié Sideboard Extension · Light Grey",
+    "brand": "UTIL",
+    "room": "Primary bedroom",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/plieopenA.webp",
+    "details": "mockups/index.html#deciding/plieopen",
+    "shop": "https://thisisutil.com/products/plie-sideboard-extension-light-grey?variant=57275854094667",
+    "roomLink": "mockups/index.html#primary/plieopen",
     "angles": [
       {
         "label": "Bedroom",
@@ -320,17 +366,18 @@
         "label": "Window wall",
         "image": "mockups/media/plieopenB.webp"
       }
-    ],
-    "title": "Plié Sideboard Extension · Light Grey",
-    "brand": "UTIL",
-    "room": "Primary bedroom",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/plieopenA.webp",
-    "details": "mockups/index.html#deciding/plieopen",
-    "shop": "https://thisisutil.com/products/plie-sideboard-extension-light-grey?variant=57275854094667"
+    ]
   },
   {
     "id": "pliedoor",
+    "title": "Plié Sideboard Extension · 4 Doors",
+    "brand": "UTIL",
+    "room": "Primary bedroom",
+    "kind": "3D concept · approximate",
+    "image": "mockups/media/pliedoorA.webp",
+    "details": "mockups/index.html#deciding/pliedoor",
+    "shop": "https://thisisutil.com/products/plie-sideboard-extension-4-doors-brushed-aluminium?variant=57275995816267",
+    "roomLink": "mockups/index.html#primary/pliedoor",
     "angles": [
       {
         "label": "Bedroom",
@@ -340,14 +387,7 @@
         "label": "Window wall",
         "image": "mockups/media/pliedoorB.webp"
       }
-    ],
-    "title": "Plié Sideboard Extension · 4 Doors",
-    "brand": "UTIL",
-    "room": "Primary bedroom",
-    "kind": "3D concept · approximate",
-    "image": "mockups/media/pliedoorA.webp",
-    "details": "mockups/index.html#deciding/pliedoor",
-    "shop": "https://thisisutil.com/products/plie-sideboard-extension-4-doors-brushed-aluminium?variant=57275995816267"
+    ]
   },
   {
     "id": "elfa",

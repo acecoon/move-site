@@ -62,7 +62,7 @@ aside>.row{margin:0 0 15px}
 .option>button:first-child{display:flex;align-items:center;gap:13px;text-align:left;flex:1;padding:5px 0}
 .thumb{display:block;flex:none;width:clamp(65px,5.6vw,86px);height:65px;overflow:hidden;border-radius:6px;background:var(--mist)}
 .thumb>*{width:100%;height:100%;object-fit:cover;display:block}
-.thumb.tableCrop img{transform-origin:38% 80%;transform:scale(2.15);object-position:33% center}
+
 strong{line-height:1.3;font-weight:600;letter-spacing:-.02em;display:block}
 small,.meta{font-size:14px;display:block;color:var(--quiet);margin-top:3px;line-height:1.3}
 .option small:last-child:not(:nth-child(2)){font-size:13px}
@@ -230,3 +230,40 @@ input,select,#bubble{background:var(--paper);color:var(--ink)}
 }
 
 .scale svg{display:block;width:100%;height:auto;max-width:620px;border-radius:10px;margin:12px 0}
+
+/* A common crop of the kitchen-facing room camera keeps the table sizes comparable. */
+.tableCrop{position:relative;display:block;overflow:hidden;background:var(--mist);border-radius:8px}
+.tableCrop img{position:absolute;display:block;width:186%;height:auto;max-width:none;left:-23%;bottom:0}
+.option .thumb.tableCrop{width:clamp(92px,7.6vw,116px);height:auto;aspect-ratio:1.65}
+.rail .tableCrop,.maplist .tableCrop{height:auto;aspect-ratio:1.75}
+.tableCard{display:grid;grid-template-columns:clamp(122px,18vw,214px) minmax(0,1fr) auto;gap:8px 16px;align-items:center;position:relative}
+.tablePhoto{aspect-ratio:1.84}
+.tableInfo>a{text-decoration:none}
+.tableInfo>a:hover{text-decoration:underline}
+.tableCard .actions{justify-self:end;max-width:none}
+.tableCard .dim{margin-top:5px;font-size:14px}
+.tableCard>details{grid-column:1/-1;margin:0}
+.tableCard>details>summary{padding:9px 4px 9px 0}
+.tableCard>.inLiving,.tableCard>details{grid-area:2/1/3/-1}
+.tableGrid .tableCard>.inLiving,.tableGrid .tableCard>details{grid-row:3/4}
+.inLiving{position:relative;justify-self:end;align-self:start;padding:9px 0;z-index:1}
+.more .tableCard{grid-template-columns:30% minmax(0,1fr) auto;gap:7px 9px}
+.more .tableCard .actions{flex-direction:column;gap:1px}
+.tableCard .tableInfo{align-self:center}
+.tableGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,325px),1fr));gap:28px 22px;align-items:start}
+.tableGrid .tableCard{grid-template-columns:minmax(0,1fr) auto;gap:12px 6px;padding:0;border:0}
+.tableGrid .tablePhoto{grid-column:1/-1}
+.tableGrid strong{font-size:21px}
+.tableGrid .tableCard .inroom{grid-template-columns:1fr}
+.tableGrid .tableCard>details{border-top:1px solid var(--line)}
+.tableGrid .actions{align-self:start}
+.tableCard:has(>details[open]) .alternate{margin-block:8px}
+@media(max-width:720px){
+ .option .thumb.tableCrop{width:90px}
+ .tableCard{grid-template-columns:30% minmax(0,1fr) auto;gap:7px 9px}
+ .tableCard .actions{gap:1px;flex-direction:column}
+ .tableCard .meta{font-size:13px}
+ .tableGrid .tableCard .actions{flex-direction:row}
+ .filters>a{grid-column:1/-1}
+}
+
